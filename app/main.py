@@ -8,8 +8,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.config import ROOT_DIR, settings
 from app import services
+from app.config import ROOT_DIR, settings
 from app.db import init_db, session
 from app.security import verify_webhook_secret
 from app.web.routes import router
@@ -20,6 +20,25 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("gasha")
 
 bot_app = None
+
+
+async def _set_menu_button(bot) -> None:
+    """Chat menu button opens the Mini App (no sendData from there; the reply keyboard has it)."""
+    from telegram import MenuButtonWebApp, WebAppInfo
+    from telegram.error import TelegramError
+
+    from app.bot.i18n import t
+    from app.bot.keyboards import miniapp_url
+
+    url = miniapp_url()
+    if not url:
+        return
+    try:
+        await bot.set_chat_menu_button(
+            menu_button=MenuButtonWebApp(text=t("en", "btn_check_photo"), web_app=WebAppInfo(url))
+        )
+    except TelegramError:
+        log.warning("menu button not set")
 
 
 @asynccontextmanager
@@ -44,6 +63,7 @@ async def lifespan(_app: FastAPI):
             await bot_app.bot.delete_webhook()
             await bot_app.updater.start_polling()
             log.info("bot: polling mode")
+        await _set_menu_button(bot_app.bot)
     yield
     if bot_app:
         if bot_app.updater and bot_app.updater.running:
@@ -76,8 +96,14 @@ CSP = (
     "base-uri 'none'; form-action 'self'; "
     "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
 )
+# Mini App page and its OCR worker only: Telegram's script by host, WebAssembly for OCR,
+# workers from this site. connect-src stays 'self' (no upload anywhere else).
+MINIAPP_CSP = CSP.replace(
+    "script-src 'self';",
+    "script-src 'self' 'wasm-unsafe-eval' https://telegram.org; worker-src 'self' blob:;",
+)
+MINIAPP_PATHS = ("/miniapp", "/ocr/")
 SECURITY_HEADERS = {
-    "Content-Security-Policy": CSP,
     "Referrer-Policy": "no-referrer",
     "X-Content-Type-Options": "nosniff",
     "Permissions-Policy": "geolocation=(), camera=(), microphone=()",
@@ -88,6 +114,8 @@ SECURITY_HEADERS = {
 async def status_only_logging(request: Request, call_next):
     response = await call_next(request)
     response.headers.update(SECURITY_HEADERS)
+    miniapp = request.url.path.startswith(MINIAPP_PATHS)
+    response.headers["Content-Security-Policy"] = MINIAPP_CSP if miniapp else CSP
     log.info("%s %s -> %s", request.method, request.url.path, response.status_code)
     return response
 
@@ -108,9 +136,14 @@ async def health():
 DIST = ROOT_DIR / "frontend" / "dist"
 if (DIST / "index.html").exists():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+    if (DIST / "ocr").is_dir():
+        app.mount("/ocr", StaticFiles(directory=DIST / "ocr"), name="ocr")
+
+    @app.get("/miniapp", include_in_schema=False)
+    async def miniapp_index():
+        return FileResponse(DIST / "miniapp.html", headers={"Cache-Control": "no-store"})
 
     @app.get("/", include_in_schema=False)
-    @app.get("/miniapp", include_in_schema=False)
     @app.get("/research", include_in_schema=False)
     @app.get("/hub", include_in_schema=False)
     async def spa_index():

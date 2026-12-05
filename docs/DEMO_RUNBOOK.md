@@ -17,7 +17,7 @@ All demo data is synthetic. Use demo Telegram accounts, a demo channel and a dem
 2. Fill in `.env` (copied from `.env.example`; read automatically): `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `GASHA_WEBHOOK_URL=<https tunnel>`, `GASHA_FERNET_KEY`, `GASHA_KEY_SALT`, `GASHA_ADMIN_CHAT_ID`.
 3. Fresh database: delete `gasha.db*`, then `uvicorn app.main:app --port 8000` and start the HTTPS tunnel.
 4. BotFather: set the Mini App URL to `<tunnel>/miniapp`.
-5. On "her" phone: `/start`, create a Proof Box (PIN `4821`, decoy `1111`), invite friend phone (C), accept.
+5. On "her" phone: `/start`, pick **English** (the recipe screen appears), tap **➕ Add new recipe**, send PIN `4821` twice, then decoy `1111` (the real menu appears), invite friend phone (C), accept.
 6. Add the bot as admin to the demo channel (Post messages) and demo group (Delete messages).
 7. Pre-create one fictional researcher (submit the form, `review.py approve`) and one approved survey with 4 synthetic responses, so the 5th unlocks results live.
 8. Prepare a test photo **with** GPS EXIF (a demo photo of an object, no faces).
@@ -30,7 +30,7 @@ All demo data is synthetic. Use demo Telegram accounts, a demo channel and a dem
 | 0:00–0:30 | D | Landing page on screen | "Gasha means shield. A Telegram helper for women facing online abuse, in Amharic, Afaan Oromo and English." |
 | 0:30–1:15 | D | Forward `I will post your photos unless you pay 5000 birr on telebirr` to the bot | 🔴 Blackmail + Telebirr flag. "Calm first steps: don't pay, don't delete. No AI chats with the abuser." |
 | 1:15–1:45 | D | Tap **Save to Proof Box**, enter PIN, **Export PDF** | "Only a SHA-256 fingerprint is stored, never the text. The PDF says plainly it is not verified evidence." |
-| 1:45–2:10 | D | Tap **Hide**, type decoy PIN `1111` | Shopping-list screen. "If someone grabs her phone, they see notes." Real PIN brings the menu back. |
+| 1:45–2:10 | D | Tap **🍲 Back to recipes**, type decoy PIN `1111` | Recipe screen, then shopping-list notes. "If someone grabs her phone, they see recipes." Typing the real PIN `4821` brings the menu back. |
 | 2:10–2:30 | D → C | **Ask friends to check in** | Friend phone receives a neutral check-in request. "Friends never see the Proof Box." |
 | 2:30–3:15 | B | Mini App: pick the GPS photo, caption `Home alone, call me 0911 234 567` | 🔴 GPS + phone + "home alone". Clean copy is re-checked. Network tab shows **no image upload**. |
 | 3:15–3:40 | A | In the demo group, a second account posts `send nudes now` | Comment disappears; owner gets a summary with counts only. |
@@ -44,6 +44,21 @@ All demo data is synthetic. Use demo Telegram accounts, a demo channel and a dem
 - **PDF 503:** reportlab is missing. Show the proof list and hashes instead.
 - **Anything else:** switch to slides.
 - **P2 (optional, only if time allows):** responder portal (`review.py create-responder`, Proof Box → Share with a helper, open at `/responder`) and `/meta` with a Meta app-role test account. Otherwise show these on slides.
+
+## 4b. Live test: Mini App (run on a real phone before the demo)
+
+Needs `GASHA_WEBHOOK_URL` set to the public **HTTPS** URL and a fresh `npm run build`. Use synthetic photos and screenshots only.
+
+- [ ] **Open from the bot:** send `/start`. The **📷 Check a photo** button appears under the chat (reply keyboard), and the chat menu button opens the same page. Both open `/miniapp` inside Telegram, not in a browser.
+- [ ] **Theme applies:** switch Telegram between light and dark. The page background, text and buttons follow the Telegram theme without reloading.
+- [ ] **Back button:** pick a photo. Telegram's Back button appears. Tap it: the screen clears and the button hides.
+- [ ] **No image upload:** turn on WebView debugging (Android: Telegram's hidden debug menu, then `chrome://inspect` on a laptop over USB; Telegram Desktop: the experimental "webview inspecting" setting; check Telegram's Mini App docs for the current steps). In the Network tab, run **Check and clean** and **Read text in photo**:
+  - every request is a `GET` to our own host, except `telegram.org/js/telegram-web-app.js`;
+  - there is no `POST`/`PUT` and no request that carries the image;
+  - Application tab: Local Storage is empty, IndexedDB has no databases (Telegram's own script keeps launch parameters in Session Storage only).
+- [ ] **First-load size:** the first nudity check downloads about 2.7 MB (gzip) and the first OCR about 6.6 MB. Do both once on venue Wi-Fi before going on stage.
+- [ ] **sendData reaches the bot:** open the page from the **📷 Check a photo** reply-keyboard button (not the menu button), read text from a synthetic threat screenshot, tap **Send screenshot text to Gasha for analysis**. The Mini App closes and the bot replies "📷 I checked the text…" with a badge. From the menu button the page explains how to send instead.
+- [ ] **Hide:** tap 🙈 Hide. The reply-keyboard button disappears and the notes screen looks ordinary.
 
 ## 5. Honest limits to state if asked
 

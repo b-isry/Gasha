@@ -1,0 +1,5 @@
+# Synthetic demo entries only (reserved .example / .test names). One host or URL per line.
+# The real list is data/phishing_domains.txt, downloaded by scripts/update_feeds.py.
+telebirr-gift.example
+cbe-reward.test
+free-airtime-et.example

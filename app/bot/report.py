@@ -1,12 +1,12 @@
 """Bot side of support-service cases: report, two-way thread, contact choice, close.
 
-Callback data ('r:' prefix):
-  r:start                 start a report
-  r:who:me | r:who:child  who it is about
-  r:org:<org_id>          chosen service
-  r:reply:<code>          write a message on a case
-  r:close:<code>          ask to close; r:closeyes:<code> confirms
-  r:cy:<code> | r:cn:<code>  share / don't share contact after the service offers
+Callback data ('h:' prefix; 'r:' belongs to the recipe screen):
+  h:start                 start a report
+  h:who:me | h:who:child  who it is about
+  h:org:<org_id>          chosen service
+  h:reply:<code>          write a message on a case
+  h:close:<code>          ask to close; h:closeyes:<code> confirms
+  h:cy:<code> | h:cn:<code>  share / don't share contact after the service offers
 She stays anonymous: the service sees only the case code. Text-only thread.
 """
 
@@ -48,8 +48,8 @@ async def start_report(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         t(lang, "rep_intro", days=services.PURGE_DAYS),
         _markup(
             [
-                [(t(lang, "btn_rep_me"), "r:who:me")],
-                [(t(lang, "btn_rep_child"), "r:who:child")],
+                [(t(lang, "btn_rep_me"), "h:who:me")],
+                [(t(lang, "btn_rep_child"), "h:who:child")],
                 [(t(lang, "btn_cancel"), "m:menu")],
             ]
         ),
@@ -90,7 +90,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         if not orgs:
             await _send(update, t(lang, "rep_no_orgs") + "\n\n" + t(lang, "helplines"))
             return
-        rows = [[(o["name"][:60], f"r:org:{o['id']}")] for o in orgs]
+        rows = [[(o["name"][:60], f"h:org:{o['id']}")] for o in orgs]
         rows.append([(t(lang, "btn_cancel"), "m:menu")])
         await _send(update, t(lang, "rep_choose_org"), _markup(rows))
     elif action == "org":
@@ -125,7 +125,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                     t(lang, "case_close_confirm", code=code),
                     _markup(
                         [
-                            [(t(lang, "btn_case_close_yes"), f"r:closeyes:{code}")],
+                            [(t(lang, "btn_case_close_yes"), f"h:closeyes:{code}")],
                             [(t(lang, "btn_cancel"), "m:menu")],
                         ]
                     ),

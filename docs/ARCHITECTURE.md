@@ -23,8 +23,9 @@ gasha/
 │   ├── classifier.py            # Rule-based 5-level threat, scam & pre-post risk engine
 │   ├── pdf_export.py            # Integrity-hashed evidence PDF & policy/law brief PDF
 │   ├── bot/
-│   │   ├── handlers.py          # Async handlers, Business message filter, survey menu
+│   │   ├── handlers.py          # Async handlers, language-first /start, recipe screen, double-PIN unlock, survey menu
 │   │   ├── keyboards.py         # Inline menus, disguise gate, triage, Friends Circle, survey buttons
+│   │   ├── recipes.py           # Real Habesha recipes (am/om/en) for the disguised front screen
 │   │   └── i18n.py              # Amharic, Afaan Oromo, English
 │   ├── web/
 │   │   └── routes.py            # Proof, Meta OAuth, Responder, Research, Admin, AI helper, PDF
@@ -76,6 +77,8 @@ Landing page form ──POST /research/apply──► researcher_applications (s
 |---|---|---|
 | `GET /health` | none | 200 |
 | `POST /api/v1/analyze/message` | rate-limited | Rule-based; never logs the body |
+| `POST /api/v1/analyze/link` | rate-limited | Safe redirect follow, lookalike, RDAP age, local phishing list (`app/link_tools.py`); never logs the body |
+| `POST /api/v1/analyze/deep` | rate-limited, `consent: true` | Optional Gemini deep check (`app/ai/`): redacted ≤1000 chars, enum-only answer, rule level is the floor; never logs the body |
 | `POST /api/v1/proof`, `GET /api/v1/proof/export.pdf` | user PIN | 423 on lockout |
 | `POST /api/v1/user/wipe` | user PIN | Cascade delete, checkpoint, vacuum |
 | `POST /api/v1/research/apply` | public, rate-limited, honeypot | Creates a `new` application |

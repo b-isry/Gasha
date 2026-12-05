@@ -187,6 +187,30 @@ def list_proofs(conn: sqlite3.Connection, user_id: str) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+# --- Recipes (behind the double-PIN step) ----------------------------------------
+
+MAX_RECIPE_CHARS = 4000
+
+
+def add_recipe(conn: sqlite3.Connection, user_id: str, text: str) -> str:
+    """Store her recipe Fernet-encrypted. Never logged, never classified."""
+    recipe_id = uuid.uuid4().hex
+    conn.execute(
+        "INSERT INTO recipes (id, user_id, body_enc, created_at) VALUES (?, ?, ?, ?)",
+        (recipe_id, user_id, encryptor.encrypt(text.strip()[:MAX_RECIPE_CHARS]), now_iso()),
+    )
+    conn.commit()
+    return recipe_id
+
+
+def list_recipe_titles(conn: sqlite3.Connection, user_id: str) -> list[str]:
+    rows = conn.execute(
+        "SELECT body_enc FROM recipes WHERE user_id = ? ORDER BY created_at", (user_id,)
+    ).fetchall()
+    bodies = [encryptor.decrypt(r[0]) for r in rows]
+    return [b.splitlines()[0][:64] for b in bodies if b]
+
+
 # --- Friends Circle -----------------------------------------------------------
 
 

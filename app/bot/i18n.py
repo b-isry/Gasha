@@ -14,7 +14,7 @@ EN = {
     "btn_proof": "🗂 Proof Box",
     "btn_friends": "👭 Friends Circle",
     "btn_boundary": "🛡 Boundary notice",
-    "btn_hide": "🙈 Hide",
+    "btn_hide": "🍲 Back to recipes",
     "btn_wipe": "🗑 Delete everything",
     "btn_help": "☎️ Help",
     "btn_lang": "🌐 Language",
@@ -88,7 +88,6 @@ EN = {
     "boundary_off": "Boundary notice is OFF.",
     "boundary_hint": "If you want, copy and send this once:",
     "boundary_text": "I am not continuing this conversation. Please stop contacting me.",
-    "notes_screen": "📒 Notes\n\nNo notes yet.",
     "decoy_screen": "📒 Notes\n\n• Buy teff and onions\n• Call auntie on Sunday\n"
     "• Pay the electricity bill",
     "note_saved": "✓ Note saved.",
@@ -107,7 +106,7 @@ AM = {
     "btn_proof": "🗂 የማስረጃ ሳጥን",
     "btn_friends": "👭 የጓደኞች ክበብ",
     "btn_boundary": "🛡 የድንበር ማሳሰቢያ",
-    "btn_hide": "🙈 ደብቂ",
+    "btn_hide": "🍲 ወደ የምግብ አዘገጃጀቶች ተመለሺ",
     "btn_wipe": "🗑 ሁሉንም አጥፊ",
     "btn_help": "☎️ እርዳታ",
     "btn_lang": "🌐 ቋንቋ",
@@ -171,7 +170,6 @@ AM = {
     "boundary_off": "የድንበር ማሳሰቢያ ጠፍቷል።",
     "boundary_hint": "ከፈለግሽ ይህን ገልብጠሽ አንድ ጊዜ ላኪ፦",
     "boundary_text": "ይህን ውይይት አልቀጥልም። እባክዎ እኔን ማግኘት ያቁሙ።",
-    "notes_screen": "📒 ማስታወሻ\n\nገና ምንም ማስታወሻ የለም።",
     "decoy_screen": "📒 ማስታወሻ\n\n• ጤፍ እና ሽንኩርት መግዛት\n• እሁድ ለአክስቴ መደወል\n• የመብራት ክፍያ መክፈል",
     "note_saved": "✓ ማስታወሻ ተቀምጧል።",
     "wipe_confirm": "ይህ የማስረጃ ሳጥንሽን፣ የጓደኞች ክበብሽን፣ ከድጋፍ ሰጪ ተቋማት ጋር ያሉ ጉዳዮችሽን እና ቅንብሮችሽን "
@@ -190,7 +188,7 @@ OM = {
     "btn_proof": "🗂 Sanduuqa Ragaa",
     "btn_friends": "👭 Marsaa Hiriyootaa",
     "btn_boundary": "🛡 Beeksisa Daangaa",
-    "btn_hide": "🙈 Dhoksi",
+    "btn_hide": "🍲 Gara qophii nyaataatti deebi'i",
     "btn_wipe": "🗑 Hunda haqi",
     "btn_help": "☎️ Gargaarsa",
     "btn_lang": "🌐 Afaan",
@@ -264,7 +262,6 @@ OM = {
     "boundary_off": "Beeksisni Daangaa cufameera.",
     "boundary_hint": "Yoo barbaadde, kana garagalchii yeroo tokko ergi:",
     "boundary_text": "Haasaa kana hin itti fufu. Maaloo na quunnamuu dhiisi.",
-    "notes_screen": "📒 Yaadannoo\n\nAmma yaadannoon hin jiru.",
     "decoy_screen": "📒 Yaadannoo\n\n• Xaafii fi qullubbii bituu\n• Dilbata adaadaa bilbiluu\n"
     "• Kaffaltii ibsaa kaffaluu",
     "note_saved": "✓ Yaadannoon kuufameera.",
@@ -514,6 +511,242 @@ OM.update(
     }
 )
 
+# --- Recipe front screen & double-PIN unlock ------------------------------------------------
+# Shown before any language is known, so it carries all three languages at once.
+CHOOSE_LANG_FIRST = "🌐 Choose a language · ቋንቋ ምረጪ · Afaan filadhu"
+
+EN.update(
+    {
+        "recipe_ingredients": "Ingredients",
+        "recipe_steps": "Steps",
+        "recipe_add_prompt": "Do you want to add a new recipe?",
+        "btn_recipe_next": "🍲 Another recipe",
+        "btn_recipe_add": "➕ Add new recipe",
+        "rpin_new": "To add a recipe, choose a 4–8 digit PIN and send it. I'll delete your "
+        "message right away.",
+        "rpin_first": "To add a recipe, send your PIN. I'll delete your message right away.",
+        "rpin_confirm": "Send the same PIN again to confirm.",
+        "rpin_mismatch": "The two PINs didn't match. No problem, let's start again: send your PIN.",
+        "unlocked": "✅ Unlocked. You can write your recipe, or use the menu below. It locks "
+        "itself after 5 minutes.",
+        "btn_recipe_write": "✍️ Write a recipe",
+        "btn_recipe_mine": "📖 My recipes",
+        "recipe_send": "Send your recipe. Put the name of the dish on the first line.",
+        "recipe_saved": "✓ Recipe saved.",
+        "recipes_none": "No recipes yet.",
+    }
+)
+AM.update(
+    {
+        "recipe_ingredients": "ግብዓቶች",
+        "recipe_steps": "አዘገጃጀት",
+        "recipe_add_prompt": "አዲስ የምግብ አዘገጃጀት ማከል ትፈልጊያለሽ?",
+        "btn_recipe_next": "🍲 ሌላ የምግብ አዘገጃጀት",
+        "btn_recipe_add": "➕ አዲስ አዘገጃጀት አክዪ",
+        "rpin_new": "አዘገጃጀት ለማከል ከ4–8 አሃዝ ፒን መርጠሽ ላኪ። መልዕክትሽን ወዲያው አጠፋዋለሁ።",
+        "rpin_first": "አዘገጃጀት ለማከል ፒንሽን ላኪ። መልዕክትሽን ወዲያው አጠፋዋለሁ።",
+        "rpin_confirm": "ለማረጋገጥ ያንኑ ፒን እንደገና ላኪ።",
+        "rpin_mismatch": "ሁለቱ ፒኖች አልተመሳሰሉም። ችግር የለም፤ እንደገና እንጀምር፦ ፒንሽን ላኪ።",
+        "unlocked": "✅ ተከፍቷል። አዘገጃጀትሽን መጻፍ ወይም ከታች ያለውን ዝርዝር መጠቀም ትችያለሽ። ከ5 ደቂቃ በኋላ ራሱ ይቆለፋል።",
+        "btn_recipe_write": "✍️ አዘገጃጀት ጻፊ",
+        "btn_recipe_mine": "📖 የእኔ አዘገጃጀቶች",
+        "recipe_send": "አዘገጃጀትሽን ላኪ። የምግቡን ስም በመጀመሪያው መስመር ጻፊ።",
+        "recipe_saved": "✓ አዘገጃጀቱ ተቀምጧል።",
+        "recipes_none": "ገና ምንም አዘገጃጀት የለም።",
+    }
+)
+OM.update(
+    {
+        "recipe_ingredients": "Wantoota barbaachisan",
+        "recipe_steps": "Akkaataa qophii",
+        "recipe_add_prompt": "Qophii nyaataa haaraa dabaluu barbaaddaa?",
+        "btn_recipe_next": "🍲 Qophii nyaataa biraa",
+        "btn_recipe_add": "➕ Qophii haaraa dabali",
+        "rpin_new": "Qophii dabaluuf, PIN lakkoofsa 4–8 filadhuu ergi. Ergaa kee battalumatti "
+        "nan haqa.",
+        "rpin_first": "Qophii dabaluuf PIN kee ergi. Ergaa kee battalumatti nan haqa.",
+        "rpin_confirm": "Mirkaneessuuf PIN sana irra deebi'ii ergi.",
+        "rpin_mismatch": "PIN lamaan wal hin simne. Rakkoo hin qabu; irra deebi'ii jalqabna: "
+        "PIN kee ergi.",
+        "unlocked": "✅ Baneera. Qophii kee barreessuu ykn baafata armaan gadii fayyadamuu "
+        "dandeessa. Daqiiqaa 5 booda ofumaan cufama.",
+        "btn_recipe_write": "✍️ Qophii barreessi",
+        "btn_recipe_mine": "📖 Qophiiwwan koo",
+        "recipe_send": "Qophii kee ergi. Maqaa nyaataa sarara jalqabaa irratti barreessi.",
+        "recipe_saved": "✓ Qophiin kuufameera.",
+        "recipes_none": "Ammaaf qophiin hin jiru.",
+    }
+)
+
+# --- M9: link & number check (static advice only) -----------------------------------------
+EN.update(
+    {
+        "link_green": "Link: no warning signs found. This does not prove it is safe.",
+        "link_yellow": "Link: be careful.",
+        "link_red": "Link: this looks like a trap. Don't open it.",
+        "lr_on_phishing_list": "on a list of known scam sites",
+        "lr_brand_lookalike": "pretends to be Telebirr, CBE or Ethio telecom",
+        "lr_private_address": "points to a hidden or internal address",
+        "lr_credentials_in_link": "hides its real address",
+        "lr_punycode": "uses look-alike letters",
+        "lr_ip_address": "uses a number instead of a name",
+        "lr_new_domain": "the site is less than a month old",
+        "lr_redirect_other_domain": "sends you on to a different site",
+        "lr_shortener": "short link that hides where it goes",
+        "lr_official_domain": "official site",
+        "lr_could_not_open": "I could not open it to check further",
+        "link_advice": "Never type a PIN, password or code into a page from a message. Open "
+        "your bank or Telebirr app yourself instead.",
+        "num_et_mobile_ethio_telecom": "Ethiopian mobile number (Ethio telecom format).",
+        "num_et_mobile_safaricom": "Ethiopian mobile number (Safaricom format).",
+        "num_et_landline": "Ethiopian landline number.",
+        "num_short_code": "Short code (usually a service number).",
+        "num_international": "Number from outside Ethiopia.",
+        "num_unknown_format": "Unusual number format.",
+        "num_note": "I can only check the format. I cannot verify who owns a number; numbers "
+        "and sender names can be faked. Real banks and Telebirr never ask for your PIN.",
+    }
+)
+AM.update(
+    {
+        "link_green": "ሊንክ፦ የማስጠንቀቂያ ምልክት አልተገኘም። ይህ ግን ደህና መሆኑን አያረጋግጥም።",
+        "link_yellow": "ሊንክ፦ ተጠንቀቂ።",
+        "link_red": "ሊንክ፦ ይህ ወጥመድ ይመስላል። አትክፈቺው።",
+        "lr_on_phishing_list": "በታወቁ የማጭበርበሪያ ድረ-ገጾች ዝርዝር ውስጥ አለ",
+        "lr_brand_lookalike": "ቴሌብር፣ ንግድ ባንክ (CBE) ወይም ኢትዮ ቴሌኮም መስሎ ይቀርባል",
+        "lr_private_address": "ወደ ተደበቀ ወይም የውስጥ አድራሻ ይወስዳል",
+        "lr_credentials_in_link": "እውነተኛ አድራሻውን ይደብቃል",
+        "lr_punycode": "ተመሳሳይ የሚመስሉ ፊደሎችን ይጠቀማል",
+        "lr_ip_address": "ከስም ይልቅ ቁጥር ይጠቀማል",
+        "lr_new_domain": "ድረ-ገጹ ከአንድ ወር በታች ነው",
+        "lr_redirect_other_domain": "ወደ ሌላ ድረ-ገጽ ያስተላልፍሻል",
+        "lr_shortener": "የት እንደሚወስድ የሚደብቅ አጭር ሊንክ",
+        "lr_official_domain": "ኦፊሴላዊ ድረ-ገጽ",
+        "lr_could_not_open": "ለተጨማሪ ፍተሻ ልከፍተው አልቻልኩም",
+        "link_advice": "ከመልዕክት በመጣ ገጽ ላይ ፒን፣ የይለፍ ቃል ወይም ኮድ በፍጹም አታስገቢ። ይልቁንስ የባንክሽን "
+        "ወይም የቴሌብር መተግበሪያን ራስሽ ክፈቺ።",
+        "num_et_mobile_ethio_telecom": "የኢትዮጵያ ሞባይል ቁጥር (የኢትዮ ቴሌኮም ቅርጸት)።",
+        "num_et_mobile_safaricom": "የኢትዮጵያ ሞባይል ቁጥር (የሳፋሪኮም ቅርጸት)።",
+        "num_et_landline": "የኢትዮጵያ መደበኛ ስልክ ቁጥር።",
+        "num_short_code": "አጭር ቁጥር (ብዙውን ጊዜ የአገልግሎት ቁጥር)።",
+        "num_international": "ከኢትዮጵያ ውጭ ያለ ቁጥር።",
+        "num_unknown_format": "ያልተለመደ የቁጥር ቅርጸት።",
+        "num_note": "መፈተሽ የምችለው ቅርጸቱን ብቻ ነው። ቁጥሩ የማን እንደሆነ ማረጋገጥ አልችልም፤ ቁጥሮች እና የላኪ "
+        "ስሞች ሊጭበረበሩ ይችላሉ። እውነተኛ ባንኮች እና ቴሌብር ፒንሽን በፍጹም አይጠይቁም።",
+    }
+)
+OM.update(
+    {
+        "link_green": "Liinkii: mallattoon akeekkachiisaa hin argamne. Kun nagaa ta'uu isaa "
+        "hin mirkaneessu.",
+        "link_yellow": "Liinkii: of eeggadhu.",
+        "link_red": "Liinkii: kun kiyyoo fakkaata. Hin banin.",
+        "lr_on_phishing_list": "tarree marsariitii gowwoomsaa beekamoo keessa jira",
+        "lr_brand_lookalike": "Telebirr, CBE ykn Ethio telecom fakkeessa",
+        "lr_private_address": "gara teessoo dhokataa ykn keessaatti geessa",
+        "lr_credentials_in_link": "teessoo isaa dhugaa dhoksa",
+        "lr_punycode": "qubee wal fakkaatan fayyadama",
+        "lr_ip_address": "maqaa bakka lakkoofsa fayyadama",
+        "lr_new_domain": "marsariitichi ji'a tokkoo gadi",
+        "lr_redirect_other_domain": "gara marsariitii biraatti si dabarsa",
+        "lr_shortener": "liinkii gabaabaa bakka geessu dhoksu",
+        "lr_official_domain": "marsariitii seeraa",
+        "lr_could_not_open": "caalaatti sakatta'uuf banuu hin dandeenye",
+        "link_advice": "Fuula ergaa irraa dhufe irratti PIN, jecha darbii ykn koodii gonkumaa "
+        "hin galchin. Kanaa mannaa appii baankii kee ykn Telebirr ofuma keetiin bani.",
+        "num_et_mobile_ethio_telecom": "Lakkoofsa moobaayilii Itoophiyaa (bifa Ethio telecom).",
+        "num_et_mobile_safaricom": "Lakkoofsa moobaayilii Itoophiyaa (bifa Safaricom).",
+        "num_et_landline": "Lakkoofsa bilbila dhaabbataa Itoophiyaa.",
+        "num_short_code": "Lakkoofsa gabaabaa (yeroo baay'ee lakkoofsa tajaajilaa).",
+        "num_international": "Lakkoofsa Itoophiyaan alaa.",
+        "num_unknown_format": "Bifa lakkoofsaa hin baratamne.",
+        "num_note": "Bifa isaa qofa sakatta'uu nan danda'a. Lakkoofsi kan eenyuu akka ta'e "
+        "mirkaneessuu hin danda'u; lakkoofsii fi maqaan erguu sobaan hojjetamuu danda'u. "
+        "Baankiin dhugaa fi Telebirr PIN kee gonkumaa hin gaafatan.",
+    }
+)
+
+# --- M10: Mini App button & screenshot text (sendData) ------------------------------------
+EN.update(
+    {
+        "btn_check_photo": "📷 Check a photo",
+        "photo_kb_hint": "Tap “📷 Check a photo” below to check a photo or screenshot on your "
+        "phone. The image is never uploaded.",
+        "ocr_received": "📷 I checked the text you sent from your screenshot. The image stayed "
+        "on your phone.",
+    }
+)
+AM.update(
+    {
+        "btn_check_photo": "📷 ፎቶ ፈትሺ",
+        "photo_kb_hint": "ፎቶ ወይም ስክሪንሾት በስልክሽ ላይ ለመፈተሽ ከታች “📷 ፎቶ ፈትሺ”ን ተጫኚ። ምስሉ በፍጹም አይላክም።",
+        "ocr_received": "📷 ከስክሪንሾትሽ የላክሽውን ጽሑፍ ፈትሻለሁ። ምስሉ በስልክሽ ላይ ቀርቷል።",
+    }
+)
+OM.update(
+    {
+        "btn_check_photo": "📷 Suuraa sakatta'i",
+        "photo_kb_hint": "Suuraa ykn iskiriinii bilbila kee irratti sakatta'uuf “📷 Suuraa "
+        "sakatta'i” gadii tuqi. Suuraan gonkumaa hin ergamu.",
+        "ocr_received": "📷 Barreeffama iskiriinii kee irraa ergite sakatta'eera. Suuraan bilbila "
+        "kee irra hafe.",
+    }
+)
+
+# --- M11: optional Deeper check (consent per use; templates only, never model text) -------
+EN.update(
+    {
+        "btn_deep": "🔎 Deeper check",
+        "btn_deep_yes": "✅ Yes, send a redacted copy",
+        "deep_consent": "🔎 Deeper check (optional)\n\nThe rules can miss things. If you "
+        "agree, a redacted copy of this one message is sent to Google's Gemini API. Links, "
+        "phone numbers, emails, @usernames and long numbers are removed first; names and "
+        "other words may remain.\n\n• Gasha does not store it.\n• Google's own retention "
+        "terms for the Gemini API apply.\n• The answer can only make the warning stronger, "
+        "never weaker.\n\nSend it for a deeper check?",
+        "deep_unavailable": "🔎 Deeper check unavailable right now. The result above is from "
+        "Gasha's own rules.",
+        "deep_raised": "🔎 Deeper check: this looks more serious than the rules first found.",
+        "deep_same": "🔎 Deeper check: nothing more found.",
+        "deep_expired": "This check has expired. Send the message again to check it.",
+    }
+)
+AM.update(
+    {
+        "btn_deep": "🔎 ጥልቅ ፍተሻ",
+        "btn_deep_yes": "✅ አዎ፣ የተደበቀ ቅጂ ላኪ",
+        "deep_consent": "🔎 ጥልቅ ፍተሻ (አማራጭ)\n\nደንቦቹ አንዳንድ ነገሮችን ሊያመልጡ ይችላሉ። ከተስማማሽ፣ "
+        "የዚህ አንድ መልዕክት የግል መረጃው የተደበቀ ቅጂ ወደ ጎግል Gemini API ይላካል። ሊንኮች፣ ስልክ ቁጥሮች፣ "
+        "ኢሜይሎች፣ @usernames እና ረጃጅም ቁጥሮች አስቀድመው ይወገዳሉ፤ ስሞች እና ሌሎች ቃላት ሊቀሩ ይችላሉ።"
+        "\n\n• ጋሻ አያስቀምጠውም።\n• የጎግል Gemini API የራሱ የመረጃ ማቆያ ደንቦች ተፈጻሚ ይሆናሉ።\n"
+        "• መልሱ ማስጠንቀቂያውን ሊያጠነክር ብቻ ይችላል፤ በፍጹም አያቀልለውም።\n\nለጥልቅ ፍተሻ ይላክ?",
+        "deep_unavailable": "🔎 ጥልቅ ፍተሻ አሁን አይገኝም። ከላይ ያለው ውጤት ከጋሻ የራሱ ደንቦች ነው።",
+        "deep_raised": "🔎 ጥልቅ ፍተሻ፦ ይህ ደንቦቹ መጀመሪያ ካገኙት የበለጠ አሳሳቢ ይመስላል።",
+        "deep_same": "🔎 ጥልቅ ፍተሻ፦ ተጨማሪ ነገር አልተገኘም።",
+        "deep_expired": "ይህ ፍተሻ ጊዜው አልፏል። ለመፈተሽ መልዕክቱን እንደገና ላኪ።",
+    }
+)
+OM.update(
+    {
+        "btn_deep": "🔎 Sakatta'iinsa gadi fagoo",
+        "btn_deep_yes": "✅ Eeyyee, garagalcha haguugame ergi",
+        "deep_consent": "🔎 Sakatta'iinsa gadi fagoo (filannoo)\n\nSeerri wantoota tokko tokko "
+        "dhiisuu danda'a. Yoo walii galte, garagalchi ergaa tokkoo kanaa kan odeeffannoon "
+        "dhuunfaa irraa haqame Google Gemini API'tti ergama. Liinkiiwwan, lakkoofsota bilbilaa, "
+        "imeeliiwwan, @usernames fi lakkoofsonni dheeraan dura haqamu; maqaaleen fi jechoonni "
+        "biroo hafuu danda'u.\n\n• Gashan hin kuusu.\n• Seerri kuusaa Google Gemini API "
+        "mataa isaa hojii irra oola.\n• Deebiin akeekkachiisa cimsuu qofa danda'a, gonkumaa "
+        "hin laaffisu.\n\nSakatta'iinsa gadi fagoof haa ergamu?",
+        "deep_unavailable": "🔎 Sakatta'iinsi gadi fagoo amma hin jiru. Bu'aan olii seera "
+        "Gashaa mataa isaa irraa ti.",
+        "deep_raised": "🔎 Sakatta'iinsa gadi fagoo: kun kan seerri jalqaba argate caalaa "
+        "cimaa fakkaata.",
+        "deep_same": "🔎 Sakatta'iinsa gadi fagoo: wanti dabalataa hin argamne.",
+        "deep_expired": "Sakatta'iinsi kun yeroon isaa darbeera. Sakatta'uuf ergaa irra "
+        "deebi'ii ergi.",
+    }
+)
+
 # --- Support-service cases (two-way, anonymous) -----------------------------------------
 EN.update(
     {
@@ -571,12 +804,10 @@ AM.update(
         "btn_rep_child": "ስለ ሕፃን",
         "rep_choose_org": "ተቋም ምረጪ፦",
         "rep_no_orgs": "አሁን እዚህ የሚገኝ የድጋፍ ሰጪ ተቋም የለም።",
-        "rep_write": "{org} እንዲያውቀው የምትፈልጊውን በአንድ መልዕክት ጻፊ። ስምሽን ወይም ቁጥርሽን መስጠት "
-        "አያስፈልግሽም።",
+        "rep_write": "{org} እንዲያውቀው የምትፈልጊውን በአንድ መልዕክት ጻፊ። ስምሽን ወይም ቁጥርሽን መስጠት አያስፈልግሽም።",
         "rep_with_fingerprint": "የፈተሽሽው መልዕክት አሻራ ይያያዛል። መልዕክቱ ራሱ አይላክም።",
         "rep_too_short": "እባክሽ ትንሽ ተጨማሪ ጻፊ።",
-        "rep_sent": "ተልኳል። የጉዳይ ኮድሽ {code} ነው። መልሶች እዚህ ይመጣሉ። ጉዳዩን በማንኛውም ጊዜ መዝጋት "
-        "ትችያለሽ።",
+        "rep_sent": "ተልኳል። የጉዳይ ኮድሽ {code} ነው። መልሶች እዚህ ይመጣሉ። ጉዳዩን በማንኛውም ጊዜ መዝጋት ትችያለሽ።",
         "case_reply_in": "በጉዳይ {code} ላይ የመጣ መልስ፦\n\n{text}",
         "btn_case_reply": "↩️ መልሺ",
         "btn_case_close": "ጉዳዩን ዝጊ",
@@ -594,8 +825,7 @@ AM.update(
         "ምርጫ ነው። ከፈለግሽ እንዴት ሊያገኙሽ እንደሚችሉ አጋሪ። ካልፈለግሽ አይ በዪ።",
         "btn_contact_yes": "እንዴት እንደሚያገኙኝ አጋሪ",
         "btn_contact_no": "አይ፣ አመሰግናለሁ",
-        "contact_ask": "እንዴት ሊያገኙሽ እንደሚችሉ ጻፊ (ስልክ ወይም @username)። ከላኩት በኋላ መልዕክትሽን "
-        "አጠፋዋለሁ።",
+        "contact_ask": "እንዴት ሊያገኙሽ እንደሚችሉ ጻፊ (ስልክ ወይም @username)። ከላኩት በኋላ መልዕክትሽን አጠፋዋለሁ።",
         "contact_sent": "በጉዳይ {code} ላይ ላለው ተቋም ተጋርቷል።",
         "contact_declined": "እሺ። ምንም አልተጋራም።",
         "cases_none": "ክፍት ጉዳይ የለሽም።",

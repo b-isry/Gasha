@@ -444,8 +444,9 @@ def record_contact_offer(conn: sqlite3.Connection, org_id: str, row, delivered: 
 
 def close_by_service(conn: sqlite3.Connection, org_id: str, row, delivered: bool) -> None:
     _close(conn, row["id"], "service")
-    _add_message(conn, row["id"], "system", "You closed this case. She was told in Telegram.",
-                 delivered)
+    _add_message(
+        conn, row["id"], "system", "You closed this case. She was told in Telegram.", delivered
+    )
     conn.commit()
     audit(conn, org_id, row["case_code"], "close")
 

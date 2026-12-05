@@ -11,7 +11,9 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, model_validator
 
-from app import relay, research, services, vault
+from app import link_tools, relay, research, services, vault
+from app.ai import provider
+from app.ai.merge import merge
 from app.classifier import classify_message, post_risk
 from app.config import settings
 from app.db import session, wipe_user
@@ -47,6 +49,55 @@ async def analyze_message(body: AnalyzeRequest, request: Request):
     result = classify_message(body.text)
     if body.kind == "post":
         result["post_risk"] = post_risk(body.text)
+    return result
+
+
+link_limiter = RateLimiter(settings.link_rate_limit, 60)
+
+
+class LinkRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)  # a link, or an SMS / message with links
+
+
+@router.post("/analyze/link")
+async def analyze_link(body: LinkRequest, request: Request):
+    """Link verdict + number format. Echoes no link, number or text back."""
+    if not link_limiter.allow("link:" + (request.client.host if request.client else "?")):
+        raise HTTPException(status_code=429, detail="Too many requests. Please wait a moment.")
+    result = await link_tools.check_links(body.text)
+    return {
+        "badge": result["badge"],
+        "reasons": result["reasons"],
+        "links": [{"badge": x["badge"], "reasons": x["reasons"]} for x in result["links"]],
+        "numbers": link_tools.check_numbers(body.text),
+    }
+
+
+deep_limiter = RateLimiter(settings.deep_rate_limit, 60)
+
+
+class DeepRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+    # Her explicit yes for this one use: a redacted copy goes to Google's Gemini API.
+    consent: bool = False
+
+
+@router.post("/analyze/deep")
+async def analyze_deep(body: DeepRequest, request: Request):
+    """Rule-based result, raised (never lowered) by an optional consented deep check."""
+    if not deep_limiter.allow("deep:" + (request.client.host if request.client else "?")):
+        raise HTTPException(status_code=429, detail="Too many requests. Please wait a moment.")
+    if body.consent is not True:
+        raise HTTPException(status_code=400, detail="consent required")
+    rule = classify_message(body.text)
+    if provider.ai_enabled():
+        result = merge(rule, await provider.deep_check(body.text, consent=True))
+    else:
+        result = {**rule, "deep": "off", "deep_raised": False}
+    if link_tools.extract_urls(body.text):
+        link = await link_tools.check_links(body.text)
+        result["link"] = {"badge": link["badge"], "reasons": link["reasons"]}
+    result["numbers"] = link_tools.check_numbers(body.text)
     return result
 
 

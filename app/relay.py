@@ -15,8 +15,9 @@ log = logging.getLogger("gasha.relay")
 
 def _keyboard(rows: list[list[tuple[str, str]]]) -> dict:
     return {
-        "inline_keyboard": [[{"text": text, "callback_data": data} for text, data in row]
-                            for row in rows]
+        "inline_keyboard": [
+            [{"text": text, "callback_data": data} for text, data in row] for row in rows
+        ]
     }
 
 
@@ -38,8 +39,12 @@ async def _send(chat_id: str | None, text: str, rows=None) -> bool:
 
 
 def case_buttons(lang: str, code: str) -> list[list[tuple[str, str]]]:
-    return [[(t(lang, "btn_case_reply"), f"r:reply:{code}"),
-             (t(lang, "btn_case_close"), f"r:close:{code}")]]
+    return [
+        [
+            (t(lang, "btn_case_reply"), f"h:reply:{code}"),
+            (t(lang, "btn_case_close"), f"h:close:{code}"),
+        ]
+    ]
 
 
 async def send_reply(chat_id: str | None, lang: str, code: str, text: str) -> bool:
@@ -49,8 +54,10 @@ async def send_reply(chat_id: str | None, lang: str, code: str, text: str) -> bo
 
 
 async def send_contact_offer(chat_id: str | None, lang: str, code: str) -> bool:
-    rows = [[(t(lang, "btn_contact_yes"), f"r:cy:{code}")],
-            [(t(lang, "btn_contact_no"), f"r:cn:{code}")]]
+    rows = [
+        [(t(lang, "btn_contact_yes"), f"h:cy:{code}")],
+        [(t(lang, "btn_contact_no"), f"h:cn:{code}")],
+    ]
     return await _send(chat_id, t(lang, "contact_offer", code=code), rows)
 
 
