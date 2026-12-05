@@ -91,3 +91,8 @@ a { color: var(--brand); }
 .bars li { display: grid; grid-template-columns: 8rem 1fr 2.5rem; align-items: center; gap: 0.5rem; margin: 0.25rem 0; }
 .bar { display: block; height: 0.8rem; background: var(--brand); border-radius: 4px; min-width: 2px; }
 .bar-n { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Responder portal */
+.timeline { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.timeline th, .timeline td { border-bottom: 1px solid var(--line); padding: 0.4rem; text-align: left; vertical-align: top; }
+.timeline code { font-size: 0.7rem; word-break: break-all; }

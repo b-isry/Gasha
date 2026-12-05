@@ -19,6 +19,9 @@ Base: `/api/v1` unless noted. JSON in/out. Request bodies are never logged. Vali
 | `GET /research/surveys/public` | bot only | ➖ | Bot reads `app.research.approved_surveys()` in-process |
 | `POST /research/surveys/{id}/responses` | anonymous | ➖ | Bot calls `app.research.submit_response()` in-process; no user ID, date-only |
 | `GET /research/surveys/{id}/responses` | Bearer, owner researcher | ✅ | `403` non-owner; `{"locked":true,count,threshold}` below threshold; else per-question aggregates |
+| `POST /responder/login` | public, rate-limited | ✅ | P2. Same body as research login; role `responder` only; `423` after 5 fails |
+| `POST /responder/cases/open` | Bearer, verified responder | ✅ | P2. `{case_code, access_code}` → anonymized timeline; contact only if she opted in. First opener claims the case; others `403`; `404` expired/revoked |
+| `GET /meta/callback` | OAuth `state` (single-use, 10 min) | ✅ | P2. Exchanges code → encrypted Page tokens in `meta_connections`. Small HTML reply |
 | `GET /policy/brief.pdf` | public | ✅ | Policy/law brief; references marked for legal-lead verification; `503` if reportlab missing |
 
-Pages served from `frontend/dist`: `/` landing, `/miniapp` Photo Guard, `/hub` message helper + policy brief, `/research` researcher hub.
+Pages served from `frontend/dist`: `/` landing, `/miniapp` Photo Guard, `/hub` message helper + policy brief, `/research` researcher hub, `/responder` responder portal (P2). Donate is a section of `/hub` linking to `VITE_DONATE_URL`.

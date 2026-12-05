@@ -21,6 +21,13 @@ class Settings:
     admin_chat_id: str = field(default_factory=lambda: os.getenv("GASHA_ADMIN_CHAT_ID", ""))
     # Public HTTPS base URL. Empty -> the bot uses long polling (local demo).
     webhook_url: str = field(default_factory=lambda: os.getenv("GASHA_WEBHOOK_URL", ""))
+    # Meta OAuth (P2). Works for app-role test accounts until Meta app review.
+    meta_app_id: str = field(default_factory=lambda: os.getenv("META_APP_ID", ""))
+    meta_app_secret: str = field(default_factory=lambda: os.getenv("META_APP_SECRET", ""))
+    meta_redirect_uri: str = field(default_factory=lambda: os.getenv("META_REDIRECT_URI", ""))
+    meta_graph_version: str = field(
+        default_factory=lambda: os.getenv("META_GRAPH_VERSION", "v23.0")
+    )
     analyze_rate_limit: int = field(
         default_factory=lambda: int(os.getenv("GASHA_ANALYZE_LIMIT", "30"))
     )

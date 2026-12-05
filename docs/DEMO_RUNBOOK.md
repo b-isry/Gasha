@@ -42,7 +42,8 @@ All demo data is synthetic. Use demo Telegram accounts, a demo channel and a dem
 - **Tunnel or webhook down:** unset `GASHA_WEBHOOK_URL` and restart. The bot switches to polling.
 - **Group delete fails:** show the bot's DM asking for "Delete messages" rights, and explain.
 - **PDF 503:** reportlab is missing. Show the proof list and hashes instead.
-- **Anything else:** switch to slides. Meta OAuth, responder portal and donate are roadmap slides only.
+- **Anything else:** switch to slides.
+- **P2 (optional, only if time allows):** responder portal (`review.py create-responder`, Proof Box → Share with a helper, open at `/responder`) and `/meta` with a Meta app-role test account. Otherwise show these on slides.
 
 ## 5. Honest limits to state if asked
 

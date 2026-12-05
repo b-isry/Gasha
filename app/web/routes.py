@@ -6,9 +6,10 @@ from typing import Annotated, Literal
 
 import httpx
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, model_validator
 
-from app import research, vault
+from app import cases, research, vault
 from app.classifier import classify_message, post_risk
 from app.config import settings
 from app.db import session, wipe_user
@@ -217,6 +218,10 @@ async def research_login(body: LoginBody, request: Request):
 
 def current_researcher(request: Request):
     """Verified, active researcher from the Bearer token, else 401/403."""
+    return _current_account(request, "researcher")
+
+
+def _current_account(request: Request, role: str):
     auth = request.headers.get("Authorization", "")
     claims = read_session_token(auth[7:] if auth.startswith("Bearer ") else None)
     if not claims:
@@ -225,7 +230,7 @@ def current_researcher(request: Request):
         row = research.get_responder(conn, claims["rid"])
     if row is None:
         raise HTTPException(status_code=401, detail="unauthorized")
-    if row["role"] != "researcher" or not row["is_verified"]:
+    if row["role"] != role or not row["is_verified"]:
         raise HTTPException(status_code=403, detail="forbidden")
     return row
 
@@ -297,3 +302,79 @@ async def policy_brief():
         media_type="application/pdf",
         headers={"Content-Disposition": 'inline; filename="gasha-policy-brief.pdf"'},
     )
+
+
+# --- Responder portal (P2): anonymous-first, opt-in reveal -------------------------------
+
+case_limiter = RateLimiter(10, 300)
+
+
+@router.post("/responder/login")
+async def responder_login(body: LoginBody, request: Request):
+    if not login_limiter.allow("login:" + (request.client.host if request.client else "?")):
+        raise HTTPException(status_code=429, detail="Too many requests. Please try later.")
+    with session() as conn:
+        try:
+            row = research.authenticate(conn, body.researcher_id.strip(), body.password)
+        except research.AccountLocked as exc:
+            raise HTTPException(
+                status_code=423,
+                detail="Locked. Try again later.",
+                headers={"X-Locked-Until": exc.until},
+            ) from None
+    if row is None or row["role"] != "responder" or not row["is_verified"]:
+        raise HTTPException(status_code=401, detail="Wrong ID or password.")
+    return {
+        "token": make_session_token(row["id"], row["role"]),
+        "responder_id": row["id"],
+        "organization": row["organization_label"],
+    }
+
+
+class OpenCaseBody(BaseModel):
+    case_code: str = Field(min_length=6, max_length=20)
+    access_code: str = Field(min_length=6, max_length=20)
+
+
+@router.post("/responder/cases/open")
+async def open_case(body: OpenCaseBody, request: Request):
+    me = _current_account(request, "responder")
+    if not case_limiter.allow(f"case:{me['id']}"):
+        raise HTTPException(status_code=429, detail="Too many attempts. Please wait.")
+    with session() as conn:
+        try:
+            return cases.open_case(conn, me["id"], body.case_code, body.access_code)
+        except cases.CaseError as exc:
+            detail = "Case not found or expired." if exc.status == 404 else "Not allowed."
+            raise HTTPException(status_code=exc.status, detail=detail) from None
+
+
+# --- Meta OAuth callback (P2) ------------------------------------------------------------
+
+
+def _page(message: str) -> HTMLResponse:
+    html = (
+        "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' "
+        "content='width=device-width'><title>Gasha</title></head><body>"
+        f"<h1>Gasha</h1><p>{message}</p></body></html>"
+    )
+    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+
+
+@router.get("/meta/callback", include_in_schema=False)
+async def meta_callback(state: str = "", code: str = "", error: str = ""):
+    from app.integrations import meta_oauth
+
+    tg_id = meta_oauth.pop_state(state) if state else None
+    if error or not code or not tg_id:
+        return _page("Not connected. You can close this page and try /meta again in Telegram.")
+    with session() as conn:
+        user = vault.get_user(conn, tg_id)
+        if not user:
+            return _page("Not connected. Please open Gasha in Telegram first.")
+        try:
+            pages = await meta_oauth.exchange_code_for_pages(code)
+        except (httpx.HTTPError, KeyError, ValueError):
+            return _page("Facebook did not confirm the connection. Please try again.")
+        meta_oauth.save_pages(conn, user["id"], pages)
+    return _page(f"Connected {len(pages)} Page(s). Go back to Telegram and send /meta.")

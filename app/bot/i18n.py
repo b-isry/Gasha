@@ -449,3 +449,96 @@ OM.update(
         "surveys_paused": "Qorannoowwan yeroof dhaabbataniiru. Maaloo dura of eeggadhu.",
     }
 )
+
+# --- P2: case sharing with a helper & Meta (Facebook Pages) -------------------------------
+EN.update(
+    {
+        "btn_share_case": "🤝 Share with a helper",
+        "share_created": "🤝 Give these to a helper you trust (for example EWLA):\n"
+        "Case code: {case_code}\nAccess code: {access_code}\nValid until: {expires}\n\n"
+        "They will see dates, categories and fingerprints only. Not your name, not your "
+        "Telegram. Share your contact only if you want to.",
+        "btn_share_contact": "📇 Share my contact",
+        "btn_revoke_shares": "⛔ Stop all sharing",
+        "ask_contact": "Type how the helper can reach you (phone or @username). I'll delete "
+        "your message.",
+        "contact_shared": "✅ Contact added to {n} active share(s).",
+        "shares_revoked": "⛔ Sharing stopped ({n}).",
+        "meta_off": "Facebook connection is not set up on this server.",
+        "meta_need_account": "First create a Proof Box or Friends Circle, then use /meta.",
+        "meta_connect_intro": "Connect a Facebook Page you manage. You log in on Facebook; "
+        "Gasha never sees your password. You can disconnect at any time.",
+        "btn_meta_connect": "Connect Facebook Page",
+        "meta_connected": "Connected Page(s): {n}.",
+        "btn_meta_post": "📝 Post to {name}",
+        "btn_meta_hide": "🛡 Hide abusive comments on {name}",
+        "btn_meta_off": "Disconnect Facebook",
+        "meta_send_text": "Send the text to post on {name}.",
+        "meta_posted": "✅ Posted.",
+        "meta_hidden": "🛡 {name}: checked {checked} comment(s), hid {hidden}. You don't need "
+        "to read them.",
+        "meta_hide_failed": "I couldn't read comments on {name}. Try reconnecting with /meta.",
+        "meta_disconnected": "Disconnected. Gasha deleted the Facebook tokens. You can also "
+        "remove the app in Facebook settings.",
+    }
+)
+AM.update(
+    {
+        "btn_share_case": "🤝 ለረዳት አጋሪ",
+        "share_created": "🤝 እነዚህን ለምታምኚው ረዳት (ለምሳሌ EWLA) ስጪ፦\nየጉዳይ ኮድ፦ {case_code}\n"
+        "የመግቢያ ኮድ፦ {access_code}\nእስከ፦ {expires}\n\nየሚያዩት ቀን፣ አይነት እና አሻራ ብቻ ነው። "
+        "ስምሽን ወይም ቴሌግራምሽን አያዩም። አድራሻሽን ማጋራት የምትችዪው ከፈለግሽ ብቻ ነው።",
+        "btn_share_contact": "📇 አድራሻዬን አጋሪ",
+        "btn_revoke_shares": "⛔ ሁሉንም ማጋራት አቁሚ",
+        "ask_contact": "ረዳቱ እንዴት ሊያገኝሽ እንደሚችል ጻፊ (ስልክ ወይም @username)። መልዕክትሽን አጠፋዋለሁ።",
+        "contact_shared": "✅ አድራሻ ወደ {n} ንቁ ማጋራት ተጨምሯል።",
+        "shares_revoked": "⛔ ማጋራት ቆሟል ({n})።",
+        "meta_off": "የፌስቡክ ግንኙነት በዚህ አገልጋይ ላይ አልተዘጋጀም።",
+        "meta_need_account": "መጀመሪያ የማስረጃ ሳጥን ወይም የጓደኞች ክበብ ፍጠሪ፣ ከዚያ /meta ተጠቀሚ።",
+        "meta_connect_intro": "የምታስተዳድሪውን የፌስቡክ ገጽ አገናኚ። የምትገቢው በፌስቡክ ላይ ነው፤ ጋሻ የይለፍ ቃልሽን "
+        "በፍጹም አያይም። በማንኛውም ጊዜ ማቋረጥ ትችያለሽ።",
+        "btn_meta_connect": "የፌስቡክ ገጽ አገናኚ",
+        "meta_connected": "የተገናኙ ገጾች፦ {n}።",
+        "btn_meta_post": "📝 ወደ {name} ለጥፊ",
+        "btn_meta_hide": "🛡 በ{name} ላይ ጸያፍ አስተያየቶችን ደብቂ",
+        "btn_meta_off": "ፌስቡክን አቋርጪ",
+        "meta_send_text": "በ{name} ላይ የሚለጠፈውን ጽሑፍ ላኪ።",
+        "meta_posted": "✅ ተለጥፏል።",
+        "meta_hidden": "🛡 {name}፦ {checked} አስተያየት ተፈትሿል፣ {hidden} ተደብቋል። ማንበብ አያስፈልግሽም።",
+        "meta_hide_failed": "በ{name} ላይ ያሉ አስተያየቶችን ማንበብ አልቻልኩም። በ/meta እንደገና አገናኚ።",
+        "meta_disconnected": "ተቋርጧል። ጋሻ የፌስቡክ ቶከኖችን አጥፍቷል። መተግበሪያውን ከፌስቡክ ቅንብሮችም ማስወገድ ትችያለሽ።",
+    }
+)
+OM.update(
+    {
+        "btn_share_case": "🤝 Gargaaraaf qoodi",
+        "share_created": "🤝 Kana gargaaraa amantuuf (fkn. EWLA) kenni:\nKoodii dhimmaa: "
+        "{case_code}\nKoodii seensaa: {access_code}\nHanga: {expires}\n\nGuyyaa, gosa fi "
+        "mallattoo qofa argu. Maqaa kee ykn Telegram kee hin argan. Quunnamtii kee yoo "
+        "barbaadde qofa qoodi.",
+        "btn_share_contact": "📇 Quunnamtii koo qoodi",
+        "btn_revoke_shares": "⛔ Qooduu hunda dhaabi",
+        "ask_contact": "Gargaaraan akkamitti si quunnamuu akka danda'u barreessi (bilbila ykn "
+        "@username). Ergaa kee nan haqa.",
+        "contact_shared": "✅ Quunnamtiin qoodinsa hojii irra jiru {n}tti dabalameera.",
+        "shares_revoked": "⛔ Qoodinsi dhaabbateera ({n}).",
+        "meta_off": "Walqunnamtiin Facebook sarvara kana irratti hin qophoofne.",
+        "meta_need_account": "Dura Sanduuqa Ragaa ykn Marsaa Hiriyootaa uumi, achiis /meta "
+        "fayyadami.",
+        "meta_connect_intro": "Fuula Facebook ati bulchitu walqabsiisi. Facebook irratti seenta; "
+        "Gashan jecha darbii kee gonkumaa hin argu. Yeroo kamiyyuu addaan kutuu dandeessa.",
+        "btn_meta_connect": "Fuula Facebook walqabsiisi",
+        "meta_connected": "Fuulota walqabatan: {n}.",
+        "btn_meta_post": "📝 {name} irratti maxxansi",
+        "btn_meta_hide": "🛡 {name} irratti yaada arrabsoo dhoksi",
+        "btn_meta_off": "Facebook addaan kuti",
+        "meta_send_text": "Barreeffama {name} irratti maxxanfamu ergi.",
+        "meta_posted": "✅ Maxxanfameera.",
+        "meta_hidden": "🛡 {name}: yaada {checked} sakatta'eera, {hidden} dhokseera. Dubbisuun si "
+        "hin barbaachisu.",
+        "meta_hide_failed": "Yaada {name} irra jiru dubbisuu hin dandeenye. /meta'n irra deebi'ii "
+        "walqabsiisi.",
+        "meta_disconnected": "Addaan citeera. Gashan tookeenii Facebook haqeera. Appicha "
+        "qindaa'ina Facebook keessaas haquu dandeessa.",
+    }
+)

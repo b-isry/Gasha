@@ -47,6 +47,7 @@ def proof_open(lang: str) -> M:
     return M(
         [
             [B(t(lang, "btn_export"), callback_data="p:export")],
+            [B(t(lang, "btn_share_case"), callback_data="p:share")],
             [
                 B(t(lang, "btn_lock"), callback_data="p:lock"),
                 B(t(lang, "btn_hide"), callback_data="m:hide"),
@@ -86,5 +87,14 @@ def post_confirm(lang: str) -> M:
         [
             [B(t(lang, "btn_post_now"), callback_data="c:post")],
             [B(t(lang, "btn_cancel"), callback_data="c:cancel")],
+        ]
+    )
+
+
+def share_case(lang: str) -> M:
+    return M(
+        [
+            [B(t(lang, "btn_share_contact"), callback_data="p:contact")],
+            [B(t(lang, "btn_revoke_shares"), callback_data="p:revoke")],
         ]
     )

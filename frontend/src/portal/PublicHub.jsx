@@ -4,9 +4,11 @@ import { t } from '../i18n.js';
 
 // Zero-storage message helper + policy brief. The text is sent once to our own rule-based
 // endpoint (never logged, never stored) and kept only in React state until "Clear".
-// No localStorage, no IndexedDB, no analytics. Donate is P2 and not built.
+// No localStorage, no IndexedDB, no analytics. Donate links out; no payment data here.
 
 const EMOJI = { green: '🟢', yellow: '🟡', red: '🔴' };
+// Set VITE_DONATE_URL at build time to the team's official donation page.
+const DONATE_URL = import.meta.env.VITE_DONATE_URL || '';
 
 export default function PublicHub({ lang }) {
   const [text, setText] = useState('');
@@ -72,6 +74,21 @@ export default function PublicHub({ lang }) {
         <a className="btn" href="/api/v1/policy/brief.pdf" target="_blank" rel="noopener noreferrer">
           {t(lang, 'hub_policy_btn')}
         </a>
+      </section>
+
+      <section id="donate">
+        <h2>{t(lang, 'don_title')}</h2>
+        <p>{t(lang, 'don_text')}</p>
+        <ul>
+          <li>{t(lang, 'don_use1')}</li>
+          <li>{t(lang, 'don_use2')}</li>
+          <li>{t(lang, 'don_use3')}</li>
+        </ul>
+        {DONATE_URL ? (
+          <a className="btn gold" href={DONATE_URL} rel="noopener noreferrer">{t(lang, 'don_btn')}</a>
+        ) : (
+          <p className="muted">{t(lang, 'don_soon')}</p>
+        )}
       </section>
     </main>
   );

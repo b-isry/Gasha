@@ -4,6 +4,7 @@
     python scripts/review.py show <id-prefix>
     python scripts/review.py approve <id-prefix> [--admin <responder_id>] [--yes]
     python scripts/review.py reject <id-prefix> [--admin <responder_id>]
+    python scripts/review.py create-responder "<organization label>"
     python scripts/review.py surveys [--all]
     python scripts/review.py survey-show <id-prefix>
     python scripts/review.py survey-approve <id-prefix> [--admin <responder_id>] [--yes]
@@ -177,6 +178,23 @@ def _decide_survey(args, status: str) -> None:
     print(f"Survey {status}.")
 
 
+def cmd_create_responder(args) -> None:
+    """Responder accounts (e.g. a verified legal-aid partner) are created by an admin only."""
+    responder_id = "h_" + secrets.token_hex(4)
+    password = secrets.token_urlsafe(12)
+    with session() as conn:
+        conn.execute(
+            "INSERT INTO responders (id, role, organization_label, password_hash, is_verified, "
+            "created_at) VALUES (?, 'responder', ?, ?, 1, ?)",
+            (responder_id, args.organization, hash_secret(password), now_iso()),
+        )
+        conn.commit()
+    print("Responder account created.")
+    print(f"  Login ID:           {responder_id}")
+    print(f"  One-time password:  {password}")
+    print("Share these out-of-band. They are not shown again.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Review researcher applications.")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -196,6 +214,9 @@ def main() -> None:
     p.add_argument("--admin", default=None)
     p.set_defaults(func=cmd_reject)
 
+    p = sub.add_parser("create-responder")
+    p.add_argument("organization")
+    p.set_defaults(func=cmd_create_responder)
     p = sub.add_parser("surveys")
     p.add_argument("--all", action="store_true")
     p.set_defaults(func=cmd_surveys)
