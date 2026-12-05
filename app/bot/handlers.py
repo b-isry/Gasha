@@ -3,6 +3,12 @@
 Rules kept here: never log message text; never chat with an abuser (only one static
 boundary string she may copy); screenshots are hashed in RAM and dropped; a user row
 is created only when she opts into the Proof Box or Friends Circle.
+
+Front door: the bot is locked by default (also after a restart) and shows only real Habesha
+recipes. Gasha's real content appears only after she logs in: typing her PIN on the recipe
+screen, or "Add new recipe" with the PIN twice (how a first PIN is set; only an Argon2id
+hash of the first entry is held, in RAM). Setting a PIN is the Proof Box opt-in; viewing
+recipes creates no account. "Back to recipes" locks it again.
 """
 
 import io
@@ -24,8 +30,8 @@ from telegram.ext import (
 
 from app import cases, vault
 from app.bot import keyboards as kb
-from app.bot import meta, shield, surveys
-from app.bot.i18n import BADGE_EMOJI, LANGS, t
+from app.bot import meta, recipes, shield, surveys
+from app.bot.i18n import BADGE_EMOJI, CHOOSE_LANG_FIRST, LANGS, t
 from app.classifier import classify_message
 from app.db import session, wipe_user
 from app.pdf_export import evidence_pdf
@@ -36,6 +42,10 @@ log = logging.getLogger("gasha.bot")
 UNLOCK_SECONDS = 300  # Proof Box auto-lock
 bot_limiter = RateLimiter(30, 60)
 PRIVATE = filters.ChatType.PRIVATE
+# Typed-text states of the recipe flow; they must reach on_text even while disguised.
+RECIPE_STATES = ("rpin1", "rpin2", "set_decoy", "recipe_text", "recipe_decoy")
+# Callbacks allowed while locked: recipe screen, language picker, a friend accepting.
+LOCKED_CALLBACKS = ("r:", "l:", "a:")
 
 
 # --- helpers -------------------------------------------------------------------
@@ -52,7 +62,21 @@ def _lang(update: Update, context: ContextTypes.DEFAULT_TYPE) -> str:
             user = vault.get_user(conn, _uid(update))
         code = user["language"] if user else (update.effective_user.language_code or "en")[:2]
         ud["lang"] = code if code in LANGS else "en"
+        if user:
+            ud["lang_chosen"] = True
     return ud["lang"]
+
+
+def _lang_chosen(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
+    """True once she picked a language here (RAM) or has a saved user row."""
+    _lang(update, context)
+    return bool(context.user_data.get("lang_chosen"))
+
+
+def _has_pin(update: Update) -> bool:
+    with session() as conn:
+        user = vault.get_user(conn, _uid(update))
+    return bool(user and user["pin_hash"])
 
 
 def _unlocked(context) -> bool:
@@ -106,18 +130,29 @@ async def gate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         if update.callback_query:
             await update.callback_query.answer()
         raise ApplicationHandlerStop
-    if context.user_data.get("disguised"):
+    # Locked unless she logged in during this session (a restart locks it again).
+    if context.user_data.get("disguised", True):
         await _disguised(update, context)
 
 
 async def _disguised(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """While hidden, show only a notes screen. Real PIN unlocks; decoy PIN shows decoy notes."""
+    """Locked: only the recipe screen. Real PIN logs in; decoy PIN shows decoy notes.
+
+    Recipe/language/invite buttons, /start and the typed steps of the recipe flow pass
+    through; the recipe handlers enforce the PIN themselves.
+    """
     ud, lang = context.user_data, _lang(update, context)
     if update.callback_query:
+        if (update.callback_query.data or "").startswith(LOCKED_CALLBACKS):
+            return
         await update.callback_query.answer()
         raise ApplicationHandlerStop
     msg = update.effective_message
     text = (msg.text or "").strip() if msg else ""
+    if ud.get("await") in RECIPE_STATES and text and not text.startswith("/"):
+        return
+    if text.startswith("/start"):
+        return  # start() shows the language picker / recipes, or a friend's invite
     with session() as conn:
         user = vault.get_user(conn, _uid(update))
         has_pin = bool(user and user["pin_hash"])
@@ -128,31 +163,39 @@ async def _disguised(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
             except vault.PinLocked:
                 mode = "wrong"  # do not reveal anything while hidden
             if mode == "real":
-                ud["disguised"] = False
-                ud["unlocked_until"] = time.time() + UNLOCK_SECONDS
-                await _send(update, t(lang, "menu"), kb.main_menu(lang))
+                await _reveal_menu(update, context)
             elif mode == "decoy":
                 await _send(update, t(lang, "decoy_screen"))
             else:
                 await _send(update, t(lang, "note_saved"))
             raise ApplicationHandlerStop
-    if not has_pin and text.startswith("/start"):
-        ud["disguised"] = False
-        return
     if msg:
         await _send(update, t(lang, "note_saved"))
     raise ApplicationHandlerStop
 
 
-async def hide(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    ud, lang = context.user_data, _lang(update, context)
-    for key in ("pending", "unlocked_until", "await", "survey_run", "post_draft", "meta_draft"):
+def _lock(context) -> None:
+    ud = context.user_data
+    for key in (
+        "pending",
+        "unlocked_until",
+        "await",
+        "rpin_hash",
+        "survey_run",
+        "post_draft",
+        "meta_draft",
+    ):
         ud.pop(key, None)
     ud["disguised"] = True
+
+
+async def hide(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """'Back to recipes': lock Gasha and show the recipe screen."""
+    _lock(context)
     if update.callback_query:
         await update.callback_query.answer()
         await _delete(update.callback_query.message)
-    await _send(update, t(lang, "notes_screen"))
+    await _show_recipe(update, context)
 
 
 # --- commands ------------------------------------------------------------------------
@@ -170,8 +213,11 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         else:
             await _send(update, t(lang, "invite_invalid"))
         return
-    await _send(update, t(lang, "start"))
-    await _send(update, t(lang, "menu"), kb.main_menu(lang))
+    _lock(context)  # /start always lands on the recipes, logged out
+    if not _lang_chosen(update, context):
+        await _send(update, CHOOSE_LANG_FIRST, kb.languages(then_recipe=True))
+        return
+    await _show_recipe(update, context)
 
 
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -230,12 +276,141 @@ async def on_image(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await msg.reply_text(t(lang, "screenshot_hashed"), reply_markup=kb.result_kb(lang))
 
 
+# --- recipe front screen & double-PIN unlock ------------------------------------------
+
+
+async def _show_recipe(update: Update, context, index: int = 0) -> None:
+    lang = _lang(update, context)
+    index %= recipes.count()
+    text = recipes.render(lang, index) + "\n\n" + t(lang, "recipe_add_prompt")
+    await _send(update, text, kb.recipe_view(lang, index))
+
+
+async def _ask_pin_twice(update: Update, context) -> None:
+    ud, lang = context.user_data, _lang(update, context)
+    ud.pop("rpin_hash", None)
+    ud["await"] = "rpin1"
+    await _send(update, t(lang, "rpin_first" if _has_pin(update) else "rpin_new"))
+
+
+async def _reveal_menu(update: Update, context) -> None:
+    ud, lang = context.user_data, _lang(update, context)
+    ud["disguised"] = False
+    ud["unlocked_until"] = time.time() + UNLOCK_SECONDS
+    await _send(update, t(lang, "unlocked"), kb.recipe_unlocked(lang))
+    await _send(update, t(lang, "menu"), kb.main_menu(lang))
+
+
+async def _pin_first(update: Update, context, text: str) -> None:
+    ud, lang = context.user_data, _lang(update, context)
+    await _delete(update.message)
+    if not vault.valid_pin(text):
+        ud["await"] = "rpin1"
+        await _send(update, t(lang, "pin_invalid"))
+        return
+    # Keep only an Argon2id hash of the first entry, never the PIN itself.
+    ud["rpin_hash"] = hash_secret(text)
+    ud["await"] = "rpin2"
+    await _send(update, t(lang, "rpin_confirm"))
+
+
+async def _pin_second(update: Update, context, text: str) -> None:
+    """Both entries must match. A matched pair counts as one attempt against the lockout;
+    a mismatch is not checked against the stored hash, so it reveals nothing."""
+    ud, lang = context.user_data, _lang(update, context)
+    await _delete(update.message)
+    first_hash = ud.pop("rpin_hash", None)
+    if not first_hash or not verify_secret(first_hash, text):
+        ud["await"] = "rpin1"
+        await _send(update, t(lang, "rpin_mismatch"))
+        return
+    with session() as conn:
+        user = vault.get_user(conn, _uid(update))
+        if user and user["pin_hash"]:
+            try:
+                mode = vault.check_pin(conn, user["id"], text)
+            except vault.PinLocked:
+                await _send(update, t(lang, "locked"))
+                return
+        else:
+            # First PIN: offer an optional decoy, then create the account (set_decoy).
+            ud["new_pin_hash"] = first_hash
+            ud["await"] = "set_decoy"
+            await _send(update, t(lang, "set_decoy"))
+            return
+    if mode == "wrong":
+        ud["await"] = "rpin1"
+        await _send(update, t(lang, "pin_wrong") + " " + t(lang, "rpin_first"))
+    elif mode == "decoy":
+        # Decoy PIN: looks like the recipe flow, saves nothing, never shows the menu.
+        ud["await"] = "recipe_decoy"
+        await _send(update, t(lang, "recipe_send"))
+    else:
+        await _reveal_menu(update, context)
+
+
+async def _save_recipe(update: Update, context, text: str) -> None:
+    ud, lang = context.user_data, _lang(update, context)
+    if not _unlocked(context) or ud.get("disguised"):
+        await _ask_pin_twice(update, context)
+        return
+    if not text.strip():
+        ud["await"] = "recipe_text"
+        await _send(update, t(lang, "recipe_send"))
+        return
+    with session() as conn:
+        user = vault.get_user(conn, _uid(update))
+        vault.add_recipe(conn, user["id"], text)
+    await _send(update, t(lang, "recipe_saved"), kb.recipe_unlocked(lang))
+
+
+async def on_recipe_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    query = update.callback_query
+    await query.answer()
+    ud, lang, data = context.user_data, _lang(update, context), query.data or ""
+    ud.pop("await", None)
+    ud.pop("rpin_hash", None)
+    open_box = _unlocked(context) and not ud.get("disguised")
+
+    if data.startswith("r:next:"):
+        try:
+            index = int(data.split(":")[2]) + 1
+        except ValueError:
+            index = 0
+        await _show_recipe(update, context, index)
+    elif data == "r:add":
+        await _ask_pin_twice(update, context)
+    elif data == "r:write":
+        if open_box:
+            ud["await"] = "recipe_text"
+            await _send(update, t(lang, "recipe_send"))
+        else:
+            await _ask_pin_twice(update, context)
+    elif data == "r:mine":
+        if open_box:
+            with session() as conn:
+                user = vault.get_user(conn, _uid(update))
+                titles = vault.list_recipe_titles(conn, user["id"]) if user else []
+            body = "\n".join(f"• {title}" for title in titles) or t(lang, "recipes_none")
+            await _send(update, f"{t(lang, 'btn_recipe_mine')}\n\n{body}")
+        else:
+            await _ask_pin_twice(update, context)
+
+
 # --- multi-step input --------------------------------------------------------------
 
 
 async def _on_state(state: str, update: Update, context, text: str) -> None:
     ud, lang = context.user_data, _lang(update, context)
-    if state == "set_pin":
+    if state == "rpin1":
+        await _pin_first(update, context, text)
+    elif state == "rpin2":
+        await _pin_second(update, context, text)
+    elif state == "recipe_text":
+        await _save_recipe(update, context, text)
+    elif state == "recipe_decoy":
+        await _send(update, t(lang, "recipe_saved"))
+    elif state == "set_pin":
         await _delete(update.message)
         if not vault.valid_pin(text):
             ud["await"] = "set_pin"
@@ -247,6 +422,9 @@ async def _on_state(state: str, update: Update, context, text: str) -> None:
     elif state == "set_decoy":
         await _delete(update.message)
         pin_hash = ud.get("new_pin_hash")
+        if not pin_hash:
+            await _ask_pin_twice(update, context)
+            return
         decoy_hash = None
         if text.strip() != "0":
             if not vault.valid_pin(text):
@@ -262,11 +440,11 @@ async def _on_state(state: str, update: Update, context, text: str) -> None:
         with session() as conn:
             user = vault.get_or_create_user(conn, _uid(update), lang)
             vault.set_pin_hashes(conn, user["id"], pin_hash, decoy_hash)
-        ud["unlocked_until"] = time.time() + UNLOCK_SECONDS
         await _send(update, t(lang, "box_ready"))
         if ud.get("pending"):
+            ud["unlocked_until"] = time.time() + UNLOCK_SECONDS
             await _save_pending(update, context)
-        await _show_box(update, context)
+        await _reveal_menu(update, context)
     elif state.startswith("enter_pin:"):
         await _delete(update.message)
         await _enter_pin(state.split(":", 1)[1], update, context, text)
@@ -412,7 +590,9 @@ async def _do_wipe(update: Update, context) -> None:
             wipe_user(conn, user["id"])
     context.user_data.clear()
     context.user_data["lang"] = lang
+    context.user_data["lang_chosen"] = True
     await _send(update, t(lang, "wiped"))
+    await _show_recipe(update, context)  # logged out: back to the recipes
 
 
 # --- callback router ------------------------------------------------------------------
@@ -445,13 +625,19 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         await hide(update, context)
     elif data == "m:wipe":
         await _send(update, t(lang, "wipe_confirm"), kb.wipe_confirm(lang))
-    elif data.startswith("l:") and data[2:] in LANGS:
-        ud["lang"] = lang = data[2:]
+    elif data.startswith("l:") and data.split(":")[1] in LANGS:
+        _, code, *then = data.split(":")
+        ud["lang"] = lang = code
+        ud["lang_chosen"] = True
+        # Persist only if she already has a row; choosing a language never creates one.
         with session() as conn:
             user = vault.get_user(conn, _uid(update))
             if user:
                 vault.set_language(conn, user["id"], lang)
-        await _send(update, t(lang, "menu"), kb.main_menu(lang))
+        if then == ["r"] or ud.get("disguised", True):
+            await _show_recipe(update, context)
+        else:
+            await _send(update, t(lang, "menu"), kb.main_menu(lang))
     elif data == "p:create":
         ud["await"] = "set_pin"
         await _send(update, t(lang, "set_pin"))
@@ -508,6 +694,7 @@ def build_application(token: str) -> Application:
     app.add_handler(CallbackQueryHandler(surveys.on_callback, pattern=r"^s:"))
     app.add_handler(CommandHandler("meta", meta.meta_cmd, filters=PRIVATE))
     app.add_handler(CallbackQueryHandler(meta.on_callback, pattern=r"^g:"))
+    app.add_handler(CallbackQueryHandler(on_recipe_callback, pattern=r"^r:"))
     app.add_handler(CallbackQueryHandler(on_callback))
     app.add_handler(MessageHandler(PRIVATE & filters.TEXT & ~filters.COMMAND, on_text))
     app.add_handler(MessageHandler(PRIVATE & (filters.PHOTO | filters.Document.IMAGE), on_image))

@@ -23,8 +23,9 @@ gasha/
 │   ├── classifier.py            # Rule-based 5-level threat, scam & pre-post risk engine
 │   ├── pdf_export.py            # Integrity-hashed evidence PDF & policy/law brief PDF
 │   ├── bot/
-│   │   ├── handlers.py          # Async handlers, Business message filter, survey menu
+│   │   ├── handlers.py          # Async handlers, language-first /start, recipe screen, double-PIN unlock, survey menu
 │   │   ├── keyboards.py         # Inline menus, disguise gate, triage, Friends Circle, survey buttons
+│   │   ├── recipes.py           # Real Habesha recipes (am/om/en) for the disguised front screen
 │   │   └── i18n.py              # Amharic, Afaan Oromo, English
 │   ├── web/
 │   │   └── routes.py            # Proof, Meta OAuth, Responder, Research, Admin, AI helper, PDF

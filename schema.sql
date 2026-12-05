@@ -115,6 +115,16 @@ CREATE TABLE IF NOT EXISTS research_responses (
     FOREIGN KEY (survey_id) REFERENCES research_surveys(id) ON DELETE CASCADE
 );
 
+-- Recipes she adds behind the double-PIN step on the disguised recipe screen.
+-- body_enc is Fernet-encrypted (dish name on the first line). Deleted with the user.
+CREATE TABLE IF NOT EXISTS recipes (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    body_enc TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS meta_connections (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,

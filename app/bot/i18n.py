@@ -14,7 +14,7 @@ EN = {
     "btn_proof": "🗂 Proof Box",
     "btn_friends": "👭 Friends Circle",
     "btn_boundary": "🛡 Boundary notice",
-    "btn_hide": "🙈 Hide",
+    "btn_hide": "🍲 Back to recipes",
     "btn_wipe": "🗑 Delete everything",
     "btn_help": "☎️ Help",
     "btn_lang": "🌐 Language",
@@ -88,7 +88,6 @@ EN = {
     "boundary_off": "Boundary notice is OFF.",
     "boundary_hint": "If you want, copy and send this once:",
     "boundary_text": "I am not continuing this conversation. Please stop contacting me.",
-    "notes_screen": "📒 Notes\n\nNo notes yet.",
     "decoy_screen": "📒 Notes\n\n• Buy teff and onions\n• Call auntie on Sunday\n"
     "• Pay the electricity bill",
     "note_saved": "✓ Note saved.",
@@ -107,7 +106,7 @@ AM = {
     "btn_proof": "🗂 የማስረጃ ሳጥን",
     "btn_friends": "👭 የጓደኞች ክበብ",
     "btn_boundary": "🛡 የድንበር ማሳሰቢያ",
-    "btn_hide": "🙈 ደብቂ",
+    "btn_hide": "🍲 ወደ የምግብ አዘገጃጀቶች ተመለሺ",
     "btn_wipe": "🗑 ሁሉንም አጥፊ",
     "btn_help": "☎️ እርዳታ",
     "btn_lang": "🌐 ቋንቋ",
@@ -171,7 +170,6 @@ AM = {
     "boundary_off": "የድንበር ማሳሰቢያ ጠፍቷል።",
     "boundary_hint": "ከፈለግሽ ይህን ገልብጠሽ አንድ ጊዜ ላኪ፦",
     "boundary_text": "ይህን ውይይት አልቀጥልም። እባክዎ እኔን ማግኘት ያቁሙ።",
-    "notes_screen": "📒 ማስታወሻ\n\nገና ምንም ማስታወሻ የለም።",
     "decoy_screen": "📒 ማስታወሻ\n\n• ጤፍ እና ሽንኩርት መግዛት\n• እሁድ ለአክስቴ መደወል\n• የመብራት ክፍያ መክፈል",
     "note_saved": "✓ ማስታወሻ ተቀምጧል።",
     "wipe_confirm": "ይህ የማስረጃ ሳጥንሽን፣ የጓደኞች ክበብሽን እና ቅንብሮችሽን እስከመጨረሻው ያጠፋል። መመለስ አይቻልም።",
@@ -189,7 +187,7 @@ OM = {
     "btn_proof": "🗂 Sanduuqa Ragaa",
     "btn_friends": "👭 Marsaa Hiriyootaa",
     "btn_boundary": "🛡 Beeksisa Daangaa",
-    "btn_hide": "🙈 Dhoksi",
+    "btn_hide": "🍲 Gara qophii nyaataatti deebi'i",
     "btn_wipe": "🗑 Hunda haqi",
     "btn_help": "☎️ Gargaarsa",
     "btn_lang": "🌐 Afaan",
@@ -263,7 +261,6 @@ OM = {
     "boundary_off": "Beeksisni Daangaa cufameera.",
     "boundary_hint": "Yoo barbaadde, kana garagalchii yeroo tokko ergi:",
     "boundary_text": "Haasaa kana hin itti fufu. Maaloo na quunnamuu dhiisi.",
-    "notes_screen": "📒 Yaadannoo\n\nAmma yaadannoon hin jiru.",
     "decoy_screen": "📒 Yaadannoo\n\n• Xaafii fi qullubbii bituu\n• Dilbata adaadaa bilbiluu\n"
     "• Kaffaltii ibsaa kaffaluu",
     "note_saved": "✓ Yaadannoon kuufameera.",
@@ -540,5 +537,72 @@ OM.update(
         "walqabsiisi.",
         "meta_disconnected": "Addaan citeera. Gashan tookeenii Facebook haqeera. Appicha "
         "qindaa'ina Facebook keessaas haquu dandeessa.",
+    }
+)
+
+# --- Recipe front screen & double-PIN unlock ------------------------------------------------
+# Shown before any language is known, so it carries all three languages at once.
+CHOOSE_LANG_FIRST = "🌐 Choose a language · ቋንቋ ምረጪ · Afaan filadhu"
+
+EN.update(
+    {
+        "recipe_ingredients": "Ingredients",
+        "recipe_steps": "Steps",
+        "recipe_add_prompt": "Do you want to add a new recipe?",
+        "btn_recipe_next": "🍲 Another recipe",
+        "btn_recipe_add": "➕ Add new recipe",
+        "rpin_new": "To add a recipe, choose a 4–8 digit PIN and send it. I'll delete your "
+        "message right away.",
+        "rpin_first": "To add a recipe, send your PIN. I'll delete your message right away.",
+        "rpin_confirm": "Send the same PIN again to confirm.",
+        "rpin_mismatch": "The two PINs didn't match. No problem, let's start again: send your PIN.",
+        "unlocked": "✅ Unlocked. You can write your recipe, or use the menu below. It locks "
+        "itself after 5 minutes.",
+        "btn_recipe_write": "✍️ Write a recipe",
+        "btn_recipe_mine": "📖 My recipes",
+        "recipe_send": "Send your recipe. Put the name of the dish on the first line.",
+        "recipe_saved": "✓ Recipe saved.",
+        "recipes_none": "No recipes yet.",
+    }
+)
+AM.update(
+    {
+        "recipe_ingredients": "ግብዓቶች",
+        "recipe_steps": "አዘገጃጀት",
+        "recipe_add_prompt": "አዲስ የምግብ አዘገጃጀት ማከል ትፈልጊያለሽ?",
+        "btn_recipe_next": "🍲 ሌላ የምግብ አዘገጃጀት",
+        "btn_recipe_add": "➕ አዲስ አዘገጃጀት አክዪ",
+        "rpin_new": "አዘገጃጀት ለማከል ከ4–8 አሃዝ ፒን መርጠሽ ላኪ። መልዕክትሽን ወዲያው አጠፋዋለሁ።",
+        "rpin_first": "አዘገጃጀት ለማከል ፒንሽን ላኪ። መልዕክትሽን ወዲያው አጠፋዋለሁ።",
+        "rpin_confirm": "ለማረጋገጥ ያንኑ ፒን እንደገና ላኪ።",
+        "rpin_mismatch": "ሁለቱ ፒኖች አልተመሳሰሉም። ችግር የለም፤ እንደገና እንጀምር፦ ፒንሽን ላኪ።",
+        "unlocked": "✅ ተከፍቷል። አዘገጃጀትሽን መጻፍ ወይም ከታች ያለውን ዝርዝር መጠቀም ትችያለሽ። ከ5 ደቂቃ በኋላ ራሱ ይቆለፋል።",
+        "btn_recipe_write": "✍️ አዘገጃጀት ጻፊ",
+        "btn_recipe_mine": "📖 የእኔ አዘገጃጀቶች",
+        "recipe_send": "አዘገጃጀትሽን ላኪ። የምግቡን ስም በመጀመሪያው መስመር ጻፊ።",
+        "recipe_saved": "✓ አዘገጃጀቱ ተቀምጧል።",
+        "recipes_none": "ገና ምንም አዘገጃጀት የለም።",
+    }
+)
+OM.update(
+    {
+        "recipe_ingredients": "Wantoota barbaachisan",
+        "recipe_steps": "Akkaataa qophii",
+        "recipe_add_prompt": "Qophii nyaataa haaraa dabaluu barbaaddaa?",
+        "btn_recipe_next": "🍲 Qophii nyaataa biraa",
+        "btn_recipe_add": "➕ Qophii haaraa dabali",
+        "rpin_new": "Qophii dabaluuf, PIN lakkoofsa 4–8 filadhuu ergi. Ergaa kee battalumatti "
+        "nan haqa.",
+        "rpin_first": "Qophii dabaluuf PIN kee ergi. Ergaa kee battalumatti nan haqa.",
+        "rpin_confirm": "Mirkaneessuuf PIN sana irra deebi'ii ergi.",
+        "rpin_mismatch": "PIN lamaan wal hin simne. Rakkoo hin qabu; irra deebi'ii jalqabna: "
+        "PIN kee ergi.",
+        "unlocked": "✅ Baneera. Qophii kee barreessuu ykn baafata armaan gadii fayyadamuu "
+        "dandeessa. Daqiiqaa 5 booda ofumaan cufama.",
+        "btn_recipe_write": "✍️ Qophii barreessi",
+        "btn_recipe_mine": "📖 Qophiiwwan koo",
+        "recipe_send": "Qophii kee ergi. Maqaa nyaataa sarara jalqabaa irratti barreessi.",
+        "recipe_saved": "✓ Qophiin kuufameera.",
+        "recipes_none": "Ammaaf qophiin hin jiru.",
     }
 )

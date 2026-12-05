@@ -25,7 +25,7 @@ def session(db_path: str | None = None):
 
 
 def wipe_user(conn: sqlite3.Connection, user_id: str) -> None:
-    """Delete a user; FKs cascade to proof_items, friends_circle, case_shares,
+    """Delete a user; FKs cascade to proof_items, friends_circle, case_shares, recipes,
     meta_connections. Then checkpoint + vacuum so deleted pages leave the files."""
     conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
     conn.commit()

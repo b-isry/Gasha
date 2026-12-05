@@ -1,5 +1,6 @@
 """Inline keyboards. Callback data: 'm:' menu, 'p:' proof, 'f:' friends, 'w:' wipe,
-'l:' language, 'a:<invite_id>' friend accepts."""
+'l:<code>[:r]' language (':r' = then show the recipe screen), 'r:' recipe screen,
+'a:<invite_id>' friend accepts."""
 
 from telegram import InlineKeyboardButton as B
 from telegram import InlineKeyboardMarkup as M
@@ -74,8 +75,28 @@ def wipe_confirm(lang: str) -> M:
     )
 
 
-def languages() -> M:
-    return M([[B(name, callback_data=f"l:{code}")] for code, name in LANG_NAMES.items()])
+def languages(then_recipe: bool = False) -> M:
+    suffix = ":r" if then_recipe else ""
+    return M([[B(name, callback_data=f"l:{code}{suffix}")] for code, name in LANG_NAMES.items()])
+
+
+def recipe_view(lang: str, index: int) -> M:
+    """Recipe front screen. No way into Gasha from here except her PIN."""
+    return M(
+        [
+            [B(t(lang, "btn_recipe_next"), callback_data=f"r:next:{index}")],
+            [B(t(lang, "btn_recipe_add"), callback_data="r:add")],
+        ]
+    )
+
+
+def recipe_unlocked(lang: str) -> M:
+    return M(
+        [
+            [B(t(lang, "btn_recipe_write"), callback_data="r:write")],
+            [B(t(lang, "btn_recipe_mine"), callback_data="r:mine")],
+        ]
+    )
 
 
 def accept_invite(lang: str, invite_id: str) -> M:
