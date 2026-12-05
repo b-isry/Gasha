@@ -75,9 +75,13 @@ Status (P2): done, 2026-12-05, responder portal (anonymous-first, opt-in contact
 Status: done, 2026-12-05, 80 tests pass + ruff clean; tests run offline (`GASHA_LINK_LOOKUPS=0`, network mocked); official brand domains (`ethiotelecom.et`, `telebirr.et`, `combanketh.et`) must be confirmed before the demo; am/om link strings need native review; deep check is built but not wired to the bot (M11); RDAP often has no data for `.et` (age = unknown, no penalty); opening a tracking link can tell the sender it was opened (server IP, not hers), noted in SECURITY.
 
 ## Milestone 10: Mini App Integration & On-Device Photo AI
-- [ ] Bot menu button opens the Mini App; Mini App uses `/analyze/message` and `/analyze/link` for captions and links.
-- [ ] On-device photo model (e.g. NSFWJS) in browser RAM; still no image upload, CSP `connect-src 'self'`.
+- [x] Bot: "📷 Check a photo" reply-keyboard button (`web_app`, so `sendData` works) and chat menu button set on startup when `GASHA_WEBHOOK_URL` is HTTPS; en/am/om labels; removed on Hide.
+- [x] Mini App: own entry (`miniapp.html`) loading `telegram-web-app.js`; `ready()`, `expand()`, `themeParams` → CSS variables (live on theme change), BackButton clears the screen.
+- [x] `PhotoGuard.jsx`: lazy NSFWJS (MobileNetV2 only) and tesseract.js OCR (`amh+eng`), all files served from `/assets` and `/ocr` (no CDN, `cacheMethod: 'none'`). OCR text runs through the caption rules on the phone; "Send screenshot text to Gasha" calls `sendData` (≤ 4096 bytes) only on tap, and the bot classifies it.
+- [x] CSP for `/miniapp` and `/ocr/` only: adds `https://telegram.org` and `'wasm-unsafe-eval'` to `script-src`, `worker-src 'self' blob:`. `connect-src 'self'` unchanged everywhere.
 - **Done when:** `npm run build` passes and the network tab shows no image upload.
+
+Status: done, 2026-12-05, build passes; headless Edge run against FastAPI with the production CSP: NSFW + OCR work, 0 CSP violations, no non-GET request, only external request is telegram.org, localStorage/IndexedDB empty; 80 tests + ruff pass. Sizes: initial Mini App 54 KB gzip, nudity check +2.7 MB gzip, OCR +6.6 MB gzip (lazy); dist 21.9 MB (three OCR engine variants, one is downloaded). Face-count warning skipped: no detector package ships its weights (TF Hub/Kaggle downloads only). Live phone test (sendData, theme, remote-debug network tab) still to run (DEMO_RUNBOOK 4b). Server does not gzip responses yet. am/om strings need native review.
 
 ## Milestone 11: Gemini Deep Check (Opt-In)
 - [ ] Bot "Deep check" button after a rule-based result; asks consent for that single use and shows exactly what is sent (redacted preview).

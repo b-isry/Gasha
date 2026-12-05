@@ -64,6 +64,11 @@ a { color: var(--brand); }
 .alert { padding: 0.6rem 0.8rem; border-radius: 8px; }
 .alert.red { background: #fbe7e5; color: var(--red); }
 .alert.green { background: #e6f4ec; color: var(--green); }
+.alert.yellow { background: #fbf3dc; color: var(--yellow); }
+.ocr-text {
+  width: 100%; font: inherit; padding: 0.6rem 0.7rem; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--bg); color: var(--ink);
+}
 
 /* Shared form helpers */
 .apply { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; margin-top: 1rem; }

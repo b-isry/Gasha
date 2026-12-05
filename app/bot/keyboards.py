@@ -3,8 +3,25 @@
 
 from telegram import InlineKeyboardButton as B
 from telegram import InlineKeyboardMarkup as M
+from telegram import KeyboardButton, ReplyKeyboardMarkup, WebAppInfo
 
 from app.bot.i18n import LANG_NAMES, t
+from app.config import settings
+
+
+def miniapp_url() -> str:
+    """Public HTTPS URL of the Mini App, or '' when the server has no public URL."""
+    base = settings.webhook_url.rstrip("/")
+    return base + "/miniapp" if base.startswith("https://") else ""
+
+
+def photo_keyboard(lang: str) -> ReplyKeyboardMarkup | None:
+    """Reply-keyboard button: only Mini Apps opened this way can use sendData."""
+    url = miniapp_url()
+    if not url:
+        return None
+    button = KeyboardButton(t(lang, "btn_check_photo"), web_app=WebAppInfo(url=url))
+    return ReplyKeyboardMarkup([[button]], resize_keyboard=True, is_persistent=True)
 
 
 def main_menu(lang: str) -> M:

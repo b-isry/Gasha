@@ -1,7 +1,7 @@
 # Security, Privacy & Do No Harm Specification — Gasha (ጋሻ)
 
 ## 1. Core GBV Tech Guardrails
-- **Zero Server Storage of Private Media:** Intimate or personal photos checked in the Telegram Mini App are processed solely in browser RAM and never sent to backend endpoints. WebView `localStorage` and `IndexedDB` must never hold sensitive user artifacts. The Mini App ships a strict CSP (`connect-src 'self'`) and no analytics, so the network tab shows no image upload.
+- **Zero Server Storage of Private Media:** Intimate or personal photos checked in the Telegram Mini App are processed solely in browser RAM and never sent to backend endpoints. WebView `localStorage` and `IndexedDB` must never hold sensitive user artifacts. The Mini App ships a strict CSP (`connect-src 'self'`) and no analytics, so the network tab shows no image upload. On-device OCR and the nudity model are served from our own host (no CDN, no IndexedDB cache). Screenshot text leaves the phone only when she taps "Send screenshot text to Gasha" (Telegram `sendData`, at most 4096 bytes, after she can edit it).
 - **No Abuser Engagement:** Gasha never generates open-ended AI replies to perpetrators. Optional auto-buffer notices use a single vetted, non-escalating static string.
 - **Coercive Control & Shared-Device Defense:** Bot notifications omit "GBV" terminology, a decoy PIN displays a benign everyday screen, and `/wipe` cascades deletion across `users`, `proof_items`, `friends_circle`, `case_shares`, and `meta_connections`.
 - **Real Erasure:** SQLite runs with `secure_delete = ON`. After `/wipe`, run `PRAGMA wal_checkpoint(TRUNCATE)` and `VACUUM`.

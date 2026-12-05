@@ -9,7 +9,7 @@ import io
 import logging
 import time
 
-from telegram import InputFile, LinkPreviewOptions, Update
+from telegram import InputFile, LinkPreviewOptions, ReplyKeyboardRemove, Update
 from telegram.ext import (
     Application,
     ApplicationHandlerStop,
@@ -132,6 +132,7 @@ async def _disguised(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
                 ud["disguised"] = False
                 ud["unlocked_until"] = time.time() + UNLOCK_SECONDS
                 await _send(update, t(lang, "menu"), kb.main_menu(lang))
+                await _photo_kb(update, lang)
             elif mode == "decoy":
                 await _send(update, t(lang, "decoy_screen"))
             else:
@@ -153,7 +154,8 @@ async def hide(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.callback_query:
         await update.callback_query.answer()
         await _delete(update.callback_query.message)
-    await _send(update, t(lang, "notes_screen"))
+    # Remove the "Check a photo" keyboard so the notes screen looks ordinary.
+    await _send(update, t(lang, "notes_screen"), ReplyKeyboardRemove())
 
 
 # --- commands ------------------------------------------------------------------------
@@ -171,7 +173,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         else:
             await _send(update, t(lang, "invite_invalid"))
         return
-    await _send(update, t(lang, "start"))
+    await _send(update, t(lang, "start"), kb.photo_keyboard(lang))
     await _send(update, t(lang, "menu"), kb.main_menu(lang))
 
 
@@ -210,6 +212,12 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if link_tools.is_bare_number(text):  # "who is this number?": format check only
         await update.message.reply_text(await links.link_section(lang, text))
         return
+    await _analyze(update, context, text)
+
+
+async def _analyze(update: Update, context, text: str, header: str = "") -> None:
+    """Classifier (+ link/number check) reply. Text is hashed for the Proof Box, never kept."""
+    ud, lang = context.user_data, _lang(update, context)
     result = classify_message(text)
     if result["badge"] == "red":
         ud["last_threat_at"] = time.time()  # pauses the optional-surveys menu
@@ -219,8 +227,24 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await update.effective_chat.send_action("typing")
         reply += "\n\n" + await links.link_section(lang, text)
     await update.message.reply_text(
-        reply, reply_markup=kb.result_kb(lang), link_preview_options=NO_PREVIEW
+        header + reply, reply_markup=kb.result_kb(lang), link_preview_options=NO_PREVIEW
     )
+
+
+async def on_web_app_data(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Screenshot text the Mini App read on her phone and she chose to send (sendData)."""
+    lang = _lang(update, context)
+    text = (update.message.web_app_data.data or "").strip()[:4096]
+    if not text:
+        return
+    await _analyze(update, context, text, header=t(lang, "ocr_received") + "\n\n")
+
+
+async def _photo_kb(update: Update, lang: str) -> None:
+    """Show the reply-keyboard "Check a photo" button (needs a public HTTPS URL)."""
+    markup = kb.photo_keyboard(lang)
+    if markup:
+        await _send(update, t(lang, "photo_kb_hint"), markup)
 
 
 async def on_image(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -460,6 +484,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             if user:
                 vault.set_language(conn, user["id"], lang)
         await _send(update, t(lang, "menu"), kb.main_menu(lang))
+        await _photo_kb(update, lang)  # button label in the new language
     elif data == "p:create":
         ud["await"] = "set_pin"
         await _send(update, t(lang, "set_pin"))
@@ -518,6 +543,7 @@ def build_application(token: str) -> Application:
     app.add_handler(CallbackQueryHandler(meta.on_callback, pattern=r"^g:"))
     app.add_handler(CallbackQueryHandler(on_callback))
     app.add_handler(MessageHandler(PRIVATE & filters.TEXT & ~filters.COMMAND, on_text))
+    app.add_handler(MessageHandler(PRIVATE & filters.StatusUpdate.WEB_APP_DATA, on_web_app_data))
     app.add_handler(MessageHandler(PRIVATE & (filters.PHOTO | filters.Document.IMAGE), on_image))
     groups = filters.ChatType.GROUPS & (filters.TEXT | filters.CAPTION) & ~filters.COMMAND
     app.add_handler(MessageHandler(groups, shield.on_group_message))

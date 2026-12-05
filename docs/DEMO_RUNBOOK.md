@@ -45,6 +45,21 @@ All demo data is synthetic. Use demo Telegram accounts, a demo channel and a dem
 - **Anything else:** switch to slides.
 - **P2 (optional, only if time allows):** responder portal (`review.py create-responder`, Proof Box → Share with a helper, open at `/responder`) and `/meta` with a Meta app-role test account. Otherwise show these on slides.
 
+## 4b. Live test: Mini App (run on a real phone before the demo)
+
+Needs `GASHA_WEBHOOK_URL` set to the public **HTTPS** URL and a fresh `npm run build`. Use synthetic photos and screenshots only.
+
+- [ ] **Open from the bot:** send `/start`. The **📷 Check a photo** button appears under the chat (reply keyboard), and the chat menu button opens the same page. Both open `/miniapp` inside Telegram, not in a browser.
+- [ ] **Theme applies:** switch Telegram between light and dark. The page background, text and buttons follow the Telegram theme without reloading.
+- [ ] **Back button:** pick a photo. Telegram's Back button appears. Tap it: the screen clears and the button hides.
+- [ ] **No image upload:** turn on WebView debugging (Android: Telegram's hidden debug menu, then `chrome://inspect` on a laptop over USB; Telegram Desktop: the experimental "webview inspecting" setting; check Telegram's Mini App docs for the current steps). In the Network tab, run **Check and clean** and **Read text in photo**:
+  - every request is a `GET` to our own host, except `telegram.org/js/telegram-web-app.js`;
+  - there is no `POST`/`PUT` and no request that carries the image;
+  - Application tab: Local Storage is empty, IndexedDB has no databases (Telegram's own script keeps launch parameters in Session Storage only).
+- [ ] **First-load size:** the first nudity check downloads about 2.7 MB (gzip) and the first OCR about 6.6 MB. Do both once on venue Wi-Fi before going on stage.
+- [ ] **sendData reaches the bot:** open the page from the **📷 Check a photo** reply-keyboard button (not the menu button), read text from a synthetic threat screenshot, tap **Send screenshot text to Gasha for analysis**. The Mini App closes and the bot replies "📷 I checked the text…" with a badge. From the menu button the page explains how to send instead.
+- [ ] **Hide:** tap 🙈 Hide. The reply-keyboard button disappears and the notes screen looks ordinary.
+
 ## 5. Honest limits to state if asked
 
 SQLite is not encrypted at rest (sensitive fields are Fernet-encrypted). Free hosting may lose data on restart. Rate limits and survey opt-outs are in memory. Amharic/Oromo wording and legal references need expert review. The classifier is rule-based and will miss some abuse.

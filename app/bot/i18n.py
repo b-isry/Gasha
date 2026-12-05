@@ -630,3 +630,30 @@ OM.update(
         "Baankiin dhugaa fi Telebirr PIN kee gonkumaa hin gaafatan.",
     }
 )
+
+# --- M10: Mini App button & screenshot text (sendData) ------------------------------------
+EN.update(
+    {
+        "btn_check_photo": "📷 Check a photo",
+        "photo_kb_hint": "Tap “📷 Check a photo” below to check a photo or screenshot on your "
+        "phone. The image is never uploaded.",
+        "ocr_received": "📷 I checked the text you sent from your screenshot. The image stayed "
+        "on your phone.",
+    }
+)
+AM.update(
+    {
+        "btn_check_photo": "📷 ፎቶ ፈትሺ",
+        "photo_kb_hint": "ፎቶ ወይም ስክሪንሾት በስልክሽ ላይ ለመፈተሽ ከታች “📷 ፎቶ ፈትሺ”ን ተጫኚ። ምስሉ በፍጹም አይላክም።",
+        "ocr_received": "📷 ከስክሪንሾትሽ የላክሽውን ጽሑፍ ፈትሻለሁ። ምስሉ በስልክሽ ላይ ቀርቷል።",
+    }
+)
+OM.update(
+    {
+        "btn_check_photo": "📷 Suuraa sakatta'i",
+        "photo_kb_hint": "Suuraa ykn iskiriinii bilbila kee irratti sakatta'uuf “📷 Suuraa "
+        "sakatta'i” gadii tuqi. Suuraan gonkumaa hin ergamu.",
+        "ocr_received": "📷 Barreeffama iskiriinii kee irraa ergite sakatta'eera. Suuraan bilbila "
+        "kee irra hafe.",
+    }
+)
