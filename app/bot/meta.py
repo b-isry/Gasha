@@ -93,9 +93,14 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         await query.edit_message_text(t(lang, "post_cancelled"))
     elif action == "hide" and int(parts[2]) < len(pages):
         page = pages[int(parts[2])]
-        res = await meta_oauth.hide_abusive_comments(page)
-        key = "meta_hidden" if res["ok"] else "meta_hide_failed"
-        await query.message.reply_text(t(lang, key, name=page["name"], **res))
+        res = await meta_oauth.triage_comments(page, update.effective_user.id)
+        if not res["ok"]:
+            await query.message.reply_text(t(lang, "meta_hide_failed", name=page["name"]))
+            return
+        text = t(lang, "meta_triaged", name=page["name"], **res)
+        if res["queued"]:
+            text += "\n" + t(lang, "review_waiting", n=res["queued"])
+        await query.message.reply_text(text)
     elif action == "off":
         with session() as conn:
             meta_oauth.disconnect(conn, user["id"])

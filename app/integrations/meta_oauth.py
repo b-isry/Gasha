@@ -16,8 +16,7 @@ from urllib.parse import urlencode
 
 import httpx
 
-from app.bot.shield import should_remove
-from app.classifier import classify_message
+from app import triage
 from app.config import settings
 from app.security import encryptor
 from app.vault import now_iso
@@ -154,29 +153,57 @@ async def publish(page: dict, message: str) -> bool:
         return r.status_code == 200
 
 
-async def hide_abusive_comments(page: dict, posts: int = 10) -> dict:
-    """Hide (not delete) abusive comments on recent posts. Returns counts only."""
-    checked = hidden = 0
+async def hide_comment(page: dict, comment_id: str) -> bool:
+    async with httpx.AsyncClient(timeout=15) as client:
+        r = await client.post(
+            _graph(comment_id), data={"is_hidden": "true", "access_token": page["token"]}
+        )
+        return r.status_code == 200
+
+
+async def triage_comments(page: dict, owner: int, posts: int = 10) -> dict:
+    """M13: hide level >= 3 / red, queue level 2 / yellow for her review (RAM only).
+
+    Returns counts and comment times only (for the raid digest); never text.
+    """
+    out = {"checked": 0, "hidden": 0, "queued": 0, "ok": True, "cats": {}, "times": []}
+    source, place = "facebook_page", page.get("name", "Page")
     async with httpx.AsyncClient(timeout=20) as client:
         r = await client.get(
             _graph(f"{page['id']}/posts"),
             params={
-                "fields": "comments.limit(50){id,message,is_hidden}",
+                "fields": "comments.limit(50){id,message,is_hidden,created_time}",
                 "limit": posts,
                 "access_token": page["token"],
             },
         )
         if r.status_code != 200:
-            return {"checked": 0, "hidden": 0, "ok": False}
+            return {**out, "ok": False}
         for post in r.json().get("data", []):
             for c in post.get("comments", {}).get("data", []):
-                if c.get("is_hidden") or not c.get("message"):
+                if c.get("is_hidden") or not c.get("message") or triage.seen(owner, c["id"]):
                     continue
-                checked += 1
-                if should_remove(classify_message(c["message"])):
+                out["checked"] += 1
+                result = await triage.classify(owner, c["message"])
+                action = triage.decide(result)
+                if action == "allow":
+                    continue
+                cat = triage.category_of(result)
+                if action == "remove":
                     h = await client.post(
                         _graph(c["id"]),
                         data={"is_hidden": "true", "access_token": page["token"]},
                     )
-                    hidden += h.status_code == 200
-    return {"checked": checked, "hidden": hidden, "ok": True}
+                    if h.status_code != 200:
+                        continue
+                    out["hidden"] += 1
+                    triage.count(owner, source, place, cat, "removed")
+                else:
+                    ref = {"page_id": page["id"], "comment_id": c["id"]}
+                    triage.enqueue(owner, source, place, cat, c["message"], ref)
+                    out["queued"] += 1
+                    triage.count(owner, source, place, cat, "queued")
+                out["cats"][cat] = out["cats"].get(cat, 0) + 1
+                if c.get("created_time"):
+                    out["times"].append(c["created_time"])
+    return out

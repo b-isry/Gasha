@@ -2,9 +2,10 @@
 
 - Channel: she adds the bot as admin of her channel; the bot links it (RAM only) and posts a
   draft only after she taps "Post now". Drafts get the caption risk check first.
-- Groups: abusive comments (level >= 2 or a red flag) are deleted. The group sees one calm,
-  static notice at most every 10 minutes; the person who added the bot gets a private summary
-  (categories and counts only, never the text). The bot never replies to the sender.
+- Groups (M13 triage): level >= 3 or a red flag is deleted; level 2 or yellow goes to her
+  review queue (/review, RAM only, 24 h). The group sees one calm, static notice at most
+  every 10 minutes; the person who added the bot gets a private summary (categories and
+  counts only, never the text). The bot never replies to the sender.
 Nothing here logs message text. Links and counters live in memory only.
 """
 
@@ -14,9 +15,10 @@ import time
 from telegram import ChatMember, Update
 from telegram.ext import ContextTypes
 
+from app import triage
 from app.bot import keyboards as kb
 from app.bot.i18n import BADGE_EMOJI, t
-from app.classifier import classify_message, post_risk
+from app.classifier import post_risk
 
 log = logging.getLogger("gasha.shield")
 
@@ -29,12 +31,7 @@ def _user_lang(context, user_id: int) -> str:
     return context.application.user_data.get(user_id, {}).get("lang", "en")
 
 
-def should_remove(result: dict) -> bool:
-    return result["level"] >= 2 or result["badge"] == "red"
-
-
-def category_of(result: dict) -> str:
-    return result["label"] if result["level"] else (result["flags"] or ["other"])[0]
+category_of = triage.category_of
 
 
 # --- bot added to a channel or group ------------------------------------------------
@@ -79,34 +76,49 @@ async def on_group_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     text = (msg.text or msg.caption or "") if msg else ""
     if not text:
         return
-    result = classify_message(text)
-    if not should_remove(result):
-        return
     chat = update.effective_chat
     owner = context.bot_data.get("shield_owner", {}).get(chat.id, {}).get("owner")
-    lang = _user_lang(context, owner) if owner else "en"
-    try:
-        await msg.delete()
-    except Exception:  # noqa: BLE001 - missing "Delete messages" right
-        if owner:
-            await _dm(context, owner, t(lang, "shield_need_admin", title=chat.title or ""))
+    result = await triage.classify(owner, text)
+    action = triage.decide(result)
+    if action == "allow":
         return
-
+    if action == "queue" and not owner:
+        action = "remove"  # nobody to review it (owner unknown after a restart)
+    lang = _user_lang(context, owner) if owner else "en"
+    title, cat = chat.title or "", category_of(result)
     stats = context.chat_data.setdefault(
         "shield", {"total": 0, "pending": {}, "last_notice": 0.0, "last_dm": 0.0}
     )
-    cat = category_of(result)
-    stats["total"] += 1
-    stats["pending"][cat] = stats["pending"].get(cat, 0) + 1
+
+    if action == "queue":
+        ref = {"chat_id": chat.id, "message_id": msg.message_id}
+        triage.enqueue(owner, "telegram_group", title, cat, text, ref)
+        triage.count(owner, "telegram_group", title, cat, "queued")
+    else:
+        try:
+            await msg.delete()
+        except Exception:  # noqa: BLE001 - missing "Delete messages" right
+            if owner:
+                await _dm(context, owner, t(lang, "shield_need_admin", title=title))
+            return
+        stats["total"] += 1
+        stats["pending"][cat] = stats["pending"].get(cat, 0) + 1
+        if owner:
+            triage.count(owner, "telegram_group", title, cat, "removed")
+        now = time.time()
+        if now - stats["last_notice"] > GROUP_NOTICE_EVERY:
+            stats["last_notice"] = now
+            await chat.send_message(t(lang, "shield_group_notice"))
+
     now = time.time()
-
-    if now - stats["last_notice"] > GROUP_NOTICE_EVERY:
-        stats["last_notice"] = now
-        await chat.send_message(t(lang, "shield_group_notice"))
-
     if owner and now - stats["last_dm"] > OWNER_DM_EVERY:
         stats["last_dm"] = now
-        await _dm(context, owner, summary_text(lang, chat.title or "", stats["pending"]))
+        lines = [summary_text(lang, title, stats["pending"])] if stats["pending"] else []
+        waiting = len(triage.pending(owner))
+        if waiting:
+            lines.append(t(lang, "review_waiting", n=waiting))
+        if lines:
+            await _dm(context, owner, "\n\n".join(lines))
         stats["pending"] = {}
 
 

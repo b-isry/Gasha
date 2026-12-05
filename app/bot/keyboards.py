@@ -33,6 +33,7 @@ def main_menu(lang: str) -> M:
         [
             proof_row,
             [B(t(lang, "btn_friends"), callback_data="m:friends")],
+            [B(t(lang, "btn_review"), callback_data="r:more")],
             [B(t(lang, "btn_boundary"), callback_data="m:boundary")],
             [B(t(lang, "btn_surveys"), callback_data="s:list")],
             [

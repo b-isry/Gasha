@@ -22,13 +22,13 @@ from telegram.ext import (
     filters,
 )
 
-from app import cases, link_tools, vault
+from app import cases, link_tools, triage, vault
 from app.ai import provider
 from app.ai.merge import merge
 from app.ai.prompts import MAX_INPUT_CHARS
 from app.ai.redact import redact
 from app.bot import keyboards as kb
-from app.bot import links, meta, shield, surveys
+from app.bot import links, meta, review, shield, surveys
 from app.bot.i18n import BADGE_EMOJI, LANGS, t
 from app.classifier import classify_message
 from app.db import session, wipe_user
@@ -164,6 +164,7 @@ async def hide(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     ):
         ud.pop(key, None)
     ud["disguised"] = True
+    triage.forget(_uid(update))  # queued comment text leaves RAM too
     if update.callback_query:
         await update.callback_query.answer()
         await _delete(update.callback_query.message)
@@ -504,6 +505,7 @@ async def _do_wipe(update: Update, context) -> None:
         user = vault.get_user(conn, _uid(update))
         if user:
             wipe_user(conn, user["id"])
+    triage.forget(_uid(update))
     context.user_data.clear()
     context.user_data["lang"] = lang
     await _send(update, t(lang, "wiped"))
@@ -609,6 +611,8 @@ def build_application(token: str) -> Application:
     app.add_handler(ChatMemberHandler(shield.on_my_chat_member, ChatMemberHandler.MY_CHAT_MEMBER))
     app.add_handler(CallbackQueryHandler(shield.on_post_callback, pattern=r"^c:"))
     app.add_handler(CallbackQueryHandler(surveys.on_callback, pattern=r"^s:"))
+    app.add_handler(CommandHandler("review", review.review_cmd, filters=PRIVATE))
+    app.add_handler(CallbackQueryHandler(review.on_callback, pattern=r"^r:"))
     app.add_handler(CommandHandler("meta", meta.meta_cmd, filters=PRIVATE))
     app.add_handler(CallbackQueryHandler(meta.on_callback, pattern=r"^g:"))
     app.add_handler(CallbackQueryHandler(on_callback))

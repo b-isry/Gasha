@@ -132,3 +132,15 @@ CREATE TABLE IF NOT EXISTS rate_limits (
     window_start TEXT NOT NULL,
     request_count INTEGER NOT NULL DEFAULT 0
 );
+
+-- M13 social triage: counts only. No user, chat, page, comment ID or text.
+-- day is date-only. source: 'telegram_group' | 'facebook_page'.
+-- action: 'removed' | 'queued' | 'hidden' | 'kept' | 'expired'.
+CREATE TABLE IF NOT EXISTS triage_counts (
+    day TEXT NOT NULL,
+    source TEXT NOT NULL,
+    category TEXT NOT NULL,
+    action TEXT NOT NULL,
+    n INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, source, category, action)
+);

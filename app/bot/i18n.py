@@ -716,3 +716,94 @@ OM.update(
 EN.update({"btn_proof_app": "📱 Proof Box app"})
 AM.update({"btn_proof_app": "📱 የማስረጃ ሳጥን መተግበሪያ"})
 OM.update({"btn_proof_app": "📱 Appii Sanduuqa Ragaa"})
+
+# --- M13: social triage review queue --------------------------------------------------------
+EN.update(
+    {
+        "btn_review": "🗂 Review comments",
+        "btn_review_more": "Show more",
+        "btn_review_hide": "🙈 Hide",
+        "btn_review_keep": "✅ Keep",
+        "btn_review_deep_on": "🔎 Use deeper check on comments",
+        "btn_review_deep_off": "🔎 Stop deeper check on comments",
+        "review_waiting": "🗂 {n} unclear comment(s) wait for your choice: /review. "
+        "Take your time; they disappear after 24 hours.",
+        "review_empty": "🗂 Nothing to review. Clear threats are removed for you; unclear "
+        "comments wait here for 24 hours.",
+        "review_head": "🗂 {n} comment(s) waiting. The text is hidden: tap it only if you "
+        "want to read it. Hide removes it; Keep leaves it.",
+        "review_shown_before": "{n} were shown before; their buttons still work.",
+        "review_item": "{cat} · {place}",
+        "review_kept": "✅ Kept ({cat}). The text is gone from Gasha.",
+        "review_hidden": "🙈 Hidden ({cat}). The text is gone from Gasha.",
+        "review_hide_failed": "I couldn't hide it ({cat}). It may be gone already, or I lost "
+        "admin rights.",
+        "review_gone": "This item expired or was already handled.",
+        "review_deep_on": "🔎 Deeper check is on for comments on your groups and Pages. Unclear "
+        "comments are sent, with links, numbers and @usernames removed, to the Google Gemini "
+        "API. It can only make a warning stronger. Gasha keeps nothing; Google's own data "
+        "rules apply. Turn it off here any time.",
+        "review_deep_off": "🔎 Deeper check is off. Comments are checked by Gasha's rules only.",
+        "meta_triaged": "🛡 {name}: checked {checked} comment(s), hid {hidden} clear threat(s), "
+        "{queued} unclear one(s) wait for you. You don't need to read them.",
+    }
+)
+AM.update(
+    {
+        "btn_review": "🗂 አስተያየቶችን ገምግሚ",
+        "btn_review_more": "ተጨማሪ አሳይ",
+        "btn_review_hide": "🙈 ደብቂ",
+        "btn_review_keep": "✅ ተዪው",
+        "btn_review_deep_on": "🔎 ለአስተያየቶች ጥልቅ ፍተሻ ተጠቀሚ",
+        "btn_review_deep_off": "🔎 ለአስተያየቶች ጥልቅ ፍተሻ አቁሚ",
+        "review_waiting": "🗂 {n} ግልጽ ያልሆኑ አስተያየቶች ውሳኔሽን ይጠብቃሉ፦ /review። ጊዜ ውሰጂ፤ ከ24 ሰዓት "
+        "በኋላ ይጠፋሉ።",
+        "review_empty": "🗂 የሚገመገም የለም። ግልጽ ዛቻዎች ይወገዱልሻል፤ ግልጽ ያልሆኑት እዚህ ለ24 ሰዓት ይጠብቃሉ።",
+        "review_head": "🗂 {n} አስተያየት እየጠበቁ ነው። ጽሑፉ ተደብቋል፤ ማንበብ ከፈለግሽ ብቻ ንኪው። ደብቂ "
+        "ያስወግደዋል፤ ተዪው ይተወዋል።",
+        "review_shown_before": "{n} ቀደም ብለው ታይተዋል፤ ቁልፎቻቸው አሁንም ይሰራሉ።",
+        "review_item": "{cat} · {place}",
+        "review_kept": "✅ ተትቷል ({cat})። ጽሑፉ ከጋሻ ጠፍቷል።",
+        "review_hidden": "🙈 ተደብቋል ({cat})። ጽሑፉ ከጋሻ ጠፍቷል።",
+        "review_hide_failed": "መደበቅ አልቻልኩም ({cat})። ቀድሞ ተወግዶ ሊሆን ይችላል ወይም የአስተዳዳሪ ፈቃዴን አጥቻለሁ።",
+        "review_gone": "ይህ ጊዜው አልፏል ወይም ቀድሞ ተስተናግዷል።",
+        "review_deep_on": "🔎 በቡድኖችሽና በገጾችሽ ላይ ላሉ አስተያየቶች ጥልቅ ፍተሻ በርቷል። ግልጽ ያልሆኑ "
+        "አስተያየቶች ሊንኮች፣ ቁጥሮች እና @usernames ተወግደው ወደ ጎግል Gemini API ይላካሉ። ማስጠንቀቂያን "
+        "ሊያጠነክር ብቻ ይችላል። ጋሻ ምንም አያስቀምጥም፤ የጎግል የመረጃ ደንቦች ተፈጻሚ ይሆናሉ። በማንኛውም ጊዜ "
+        "እዚህ ማጥፋት ትችያለሽ።",
+        "review_deep_off": "🔎 ጥልቅ ፍተሻ ጠፍቷል። አስተያየቶች በጋሻ ደንቦች ብቻ ይፈተሻሉ።",
+        "meta_triaged": "🛡 {name}፦ {checked} አስተያየት ተፈትሿል፣ {hidden} ግልጽ ዛቻ ተደብቋል፣ {queued} "
+        "ግልጽ ያልሆኑ ይጠብቁሻል። ማንበብ አያስፈልግሽም።",
+    }
+)
+OM.update(
+    {
+        "btn_review": "🗂 Yaadota ilaali",
+        "btn_review_more": "Dabalata agarsiisi",
+        "btn_review_hide": "🙈 Dhoksi",
+        "btn_review_keep": "✅ Haa turu",
+        "btn_review_deep_on": "🔎 Yaadotaaf sakatta'iinsa gadi fagoo fayyadami",
+        "btn_review_deep_off": "🔎 Yaadotaaf sakatta'iinsa gadi fagoo dhaabi",
+        "review_waiting": "🗂 Yaadni {n} ifa hin taane murtee kee eeggata: /review. Yeroo "
+        "fudhadhu; sa'aatii 24 booda badu.",
+        "review_empty": "🗂 Wanti ilaalamu hin jiru. Doorsisni ifaa siif haqama; yaadni ifa hin "
+        "taane asitti sa'aatii 24 eeggata.",
+        "review_head": "🗂 Yaadni {n} eeggachaa jira. Barreeffamni dhokateera: yoo dubbisuu "
+        "barbaadde qofa tuqi. Dhoksi ni haqa; Haa turu ni dhiisa.",
+        "review_shown_before": "{n} dura agarsiifamaniiru; qabduun isaanii ammas ni hojjeta.",
+        "review_item": "{cat} · {place}",
+        "review_kept": "✅ Hafeera ({cat}). Barreeffamni Gasha irraa badeera.",
+        "review_hidden": "🙈 Dhokateera ({cat}). Barreeffamni Gasha irraa badeera.",
+        "review_hide_failed": "Dhoksuu hin dandeenye ({cat}). Dura haqamee ta'uu danda'a, ykn "
+        "mirga bulchaa dhabeera.",
+        "review_gone": "Kun yeroon isaa darbeera ykn dura hojjetameera.",
+        "review_deep_on": "🔎 Yaada garee fi fuula keessanii irratti sakatta'iinsi gadi fagoo "
+        "baneera. Yaadni ifa hin taane, liinkii, lakkoofsaa fi @usernames irraa haqamee, Google "
+        "Gemini API'tti ergama. Akeekkachiisa cimsuu qofa danda'a. Gashan homaa hin kuusu; "
+        "seerri Google hojii irra oola. Yeroo barbaadde asitti cufuu dandeessa.",
+        "review_deep_off": "🔎 Sakatta'iinsi gadi fagoo cufameera. Yaadonni seera Gashaa qofaan "
+        "sakatta'amu.",
+        "meta_triaged": "🛡 {name}: yaada {checked} sakatta'eera, doorsisa ifaa {hidden} "
+        "dhokseera, {queued} ifa hin taane si eeggatu. Dubbisuun si hin barbaachisu.",
+    }
+)
