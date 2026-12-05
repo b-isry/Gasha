@@ -10,8 +10,8 @@ from telegram import Update
 from telegram.ext import ContextTypes
 
 from app import vault
-from app.bot.i18n import BADGE_EMOJI, t
-from app.classifier import post_risk
+from app.bot import captions
+from app.bot.i18n import t
 from app.db import session
 from app.integrations import meta_oauth
 
@@ -54,17 +54,17 @@ async def meta_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 async def on_draft(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     ud, lang = context.user_data, _lang(context)
     text = (update.message.text or "").strip()[:5000]
+    reply, sug = captions.review_text(lang, text)
     ud["meta_draft"] = text
-    risk = post_risk(text)
-    lines = [f"{BADGE_EMOJI[risk['badge']]} {t(lang, 'post_check_' + risk['badge'])}"]
-    lines += [f"• {t(lang, 'post_r_' + r)}" for r in risk["reasons"]]
-    markup = M(
-        [
-            [B(t(lang, "btn_post_now"), callback_data="g:send")],
-            [B(t(lang, "btn_cancel"), callback_data="g:cancel")],
-        ]
-    )
-    await update.message.reply_text("\n".join(lines), reply_markup=markup)
+    ud["meta_safer"] = sug
+    rows = []
+    if sug is not None:
+        rows.append([B(t(lang, "btn_post_safer"), callback_data="g:safe")])
+        rows.append([B(t(lang, "btn_post_as_is"), callback_data="g:send")])
+    else:
+        rows.append([B(t(lang, "btn_post_now"), callback_data="g:send")])
+    rows.append([B(t(lang, "btn_cancel"), callback_data="g:cancel")])
+    await update.message.reply_text(reply, reply_markup=M(rows))
 
 
 async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -83,13 +83,17 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         await query.message.reply_text(
             t(lang, "meta_send_text", name=pages[ud["meta_page"]]["name"])
         )
-    elif action == "send":
+    elif action in ("send", "safe"):
         draft, idx = ud.pop("meta_draft", None), ud.pop("meta_page", None)
+        safer = ud.pop("meta_safer", None)
+        if action == "safe" and safer:
+            draft = safer
         ok = bool(draft) and idx is not None and idx < len(pages)
         ok = ok and await meta_oauth.publish(pages[idx], draft)
         await query.edit_message_text(t(lang, "meta_posted" if ok else "post_failed"))
     elif action == "cancel":
         ud.pop("meta_draft", None)
+        ud.pop("meta_safer", None)
         await query.edit_message_text(t(lang, "post_cancelled"))
     elif action == "hide" and int(parts[2]) < len(pages):
         page = pages[int(parts[2])]

@@ -114,13 +114,16 @@ def accept_invite(lang: str, invite_id: str) -> M:
     return M([[B(t(lang, "btn_accept"), callback_data=f"a:{invite_id}")]])
 
 
-def post_confirm(lang: str) -> M:
-    return M(
-        [
-            [B(t(lang, "btn_post_now"), callback_data="c:post")],
-            [B(t(lang, "btn_cancel"), callback_data="c:cancel")],
-        ]
-    )
+def post_confirm(lang: str, safer: bool = False, prefix: str = "c") -> M:
+    """Nothing is posted until she taps one of the confirm buttons."""
+    rows = []
+    if safer:
+        rows.append([B(t(lang, "btn_post_safer"), callback_data=f"{prefix}:safe")])
+        rows.append([B(t(lang, "btn_post_as_is"), callback_data=f"{prefix}:post")])
+    else:
+        rows.append([B(t(lang, "btn_post_now"), callback_data=f"{prefix}:post")])
+    rows.append([B(t(lang, "btn_cancel"), callback_data=f"{prefix}:cancel")])
+    return M(rows)
 
 
 def share_case(lang: str) -> M:

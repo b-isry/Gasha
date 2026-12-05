@@ -16,9 +16,9 @@ from telegram import ChatMember, Update
 from telegram.ext import ContextTypes
 
 from app import triage
+from app.bot import captions
 from app.bot import keyboards as kb
-from app.bot.i18n import BADGE_EMOJI, t
-from app.classifier import post_risk
+from app.bot.i18n import t
 
 log = logging.getLogger("gasha.shield")
 
@@ -171,11 +171,14 @@ async def on_post_draft(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         ud["await"] = "post_draft"
         await msg.reply_text(t(lang, "post_as_photo"))
         return
-    risk = post_risk(msg.text or msg.caption or "")
-    ud["post_draft"] = {"chat_id": msg.chat_id, "message_id": msg.message_id}
-    lines = [f"{BADGE_EMOJI[risk['badge']]} {t(lang, 'post_check_' + risk['badge'])}"]
-    lines += [f"• {t(lang, 'post_r_' + r)}" for r in risk["reasons"]]
-    await msg.reply_text("\n".join(lines), reply_markup=kb.post_confirm(lang))
+    text, sug = captions.review_text(lang, msg.text or msg.caption or "")
+    ud["post_draft"] = {
+        "chat_id": msg.chat_id,
+        "message_id": msg.message_id,
+        "suggested": sug,
+        "is_text": bool(msg.text),
+    }
+    await msg.reply_text(text, reply_markup=kb.post_confirm(lang, safer=sug is not None))
 
 
 async def on_post_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -184,9 +187,19 @@ async def on_post_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     ud = context.user_data
     lang = ud.get("lang", "en")
     draft, channel = ud.pop("post_draft", None), ud.get("channel")
-    if query.data == "c:post" and draft and channel:
+    if query.data in ("c:post", "c:safe") and draft and channel:
+        sug = draft.get("suggested") if query.data == "c:safe" else None
         try:
-            await context.bot.copy_message(channel["id"], draft["chat_id"], draft["message_id"])
+            if sug and draft["is_text"]:
+                await context.bot.send_message(channel["id"], sug)
+            elif sug:
+                await context.bot.copy_message(
+                    channel["id"], draft["chat_id"], draft["message_id"], caption=sug
+                )
+            else:
+                await context.bot.copy_message(
+                    channel["id"], draft["chat_id"], draft["message_id"]
+                )
             await query.edit_message_text(t(lang, "post_done", title=channel["title"]))
         except Exception:  # noqa: BLE001 - bot lost admin rights
             await query.edit_message_text(t(lang, "post_failed"))

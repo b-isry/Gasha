@@ -27,8 +27,8 @@ from app.ai import provider
 from app.ai.merge import merge
 from app.ai.prompts import MAX_INPUT_CHARS
 from app.ai.redact import redact
+from app.bot import captions, links, meta, review, shield, surveys
 from app.bot import keyboards as kb
-from app.bot import links, meta, review, shield, surveys
 from app.bot.i18n import BADGE_EMOJI, LANGS, t
 from app.classifier import classify_message
 from app.db import session, wipe_user
@@ -160,6 +160,7 @@ async def hide(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         "survey_run",
         "post_draft",
         "meta_draft",
+        "meta_safer",
         "deep",
     ):
         ud.pop(key, None)
@@ -219,6 +220,9 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return
     if state == "meta_draft":
         await meta.on_draft(update, context)
+        return
+    if state == "caption_draft":
+        await captions.on_caption_draft(update, context)
         return
     if state:
         await _on_state(state, update, context, text)
@@ -612,6 +616,7 @@ def build_application(token: str) -> Application:
     app.add_handler(CallbackQueryHandler(shield.on_post_callback, pattern=r"^c:"))
     app.add_handler(CallbackQueryHandler(surveys.on_callback, pattern=r"^s:"))
     app.add_handler(CommandHandler("review", review.review_cmd, filters=PRIVATE))
+    app.add_handler(CommandHandler("caption", captions.caption_cmd, filters=PRIVATE))
     app.add_handler(CallbackQueryHandler(review.on_callback, pattern=r"^r:"))
     app.add_handler(CommandHandler("meta", meta.meta_cmd, filters=PRIVATE))
     app.add_handler(CallbackQueryHandler(meta.on_callback, pattern=r"^g:"))

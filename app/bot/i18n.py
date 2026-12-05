@@ -807,3 +807,40 @@ OM.update(
         "dhokseera, {queued} ifa hin taane si eeggatu. Dubbisuun si hin barbaachisu.",
     }
 )
+
+# --- M13: caption helper --------------------------------------------------------------------
+EN.update(
+    {
+        "post_r_handle": "a @username",
+        "btn_post_safer": "✅ Confirm safer version",
+        "btn_post_as_is": "Post as I wrote it",
+        "caption_send": "Send me your draft caption. I'll suggest a safer version. Nothing is "
+        "posted or saved.",
+        "caption_suggest": "Safer version (I hid {what}):",
+        "caption_copy": "Copy it if you like it. Nothing was posted or saved.",
+        "caption_clean": "I found nothing to hide. Nothing was posted or saved.",
+    }
+)
+AM.update(
+    {
+        "post_r_handle": "@username",
+        "btn_post_safer": "✅ ደህንነቱ የተጠበቀውን አረጋግጪ",
+        "btn_post_as_is": "እንደጻፍኩት ለጥፍ",
+        "caption_send": "ረቂቅ መግለጫሽን ላኪልኝ። ደህንነቱ የተጠበቀ ቅጂ እጠቁምሻለሁ። ምንም አይለጠፍም አይቀመጥም።",
+        "caption_suggest": "ደህንነቱ የተጠበቀ ቅጂ ({what} ደብቄያለሁ)፦",
+        "caption_copy": "ከወደድሽው ቅጂውን ውሰጂ። ምንም አልተለጠፈም አልተቀመጠም።",
+        "caption_clean": "የሚደበቅ ነገር አላገኘሁም። ምንም አልተለጠፈም አልተቀመጠም።",
+    }
+)
+OM.update(
+    {
+        "post_r_handle": "@username",
+        "btn_post_safer": "✅ Kan nagaa caalu mirkaneessi",
+        "btn_post_as_is": "Akkuman barreesseetti maxxansi",
+        "caption_send": "Barreeffama ibsaa kee naaf ergi. Kan nagaa caalu siif nan yaada. "
+        "Homtuu hin maxxanfamu, hin kuufamu.",
+        "caption_suggest": "Kan nagaa caalu ({what} dhokseera):",
+        "caption_copy": "Yoo sitti tole garagalchi. Homtuu hin maxxanfamne, hin kuufamne.",
+        "caption_clean": "Wanti dhokfamu hin argamne. Homtuu hin maxxanfamne, hin kuufamne.",
+    }
+)
