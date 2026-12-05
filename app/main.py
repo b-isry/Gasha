@@ -148,3 +148,8 @@ if (DIST / "index.html").exists():
     @app.get("/hub", include_in_schema=False)
     async def spa_index():
         return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-store"})
+else:
+    log.warning(
+        "frontend/dist not found: '/' and '/miniapp' will 404. Build it with "
+        "`cd frontend && npm ci && npm run build`, or deploy with the Dockerfile."
+    )
