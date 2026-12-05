@@ -14,6 +14,7 @@ from telegram.ext import (
     Application,
     ApplicationHandlerStop,
     CallbackQueryHandler,
+    ChatMemberHandler,
     CommandHandler,
     ContextTypes,
     MessageHandler,
@@ -23,6 +24,7 @@ from telegram.ext import (
 
 from app import vault
 from app.bot import keyboards as kb
+from app.bot import shield
 from app.bot.i18n import BADGE_EMOJI, LANGS, t
 from app.classifier import classify_message
 from app.db import session, wipe_user
@@ -96,6 +98,9 @@ async def gate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not update.effective_user or not update.effective_chat:
         raise ApplicationHandlerStop
     if update.effective_chat.type != "private":
+        # Groups reach only the comment shield; channels only membership updates.
+        if update.my_chat_member or update.effective_chat.type in ("group", "supergroup"):
+            return
         raise ApplicationHandlerStop
     if not bot_limiter.allow(f"bot:{_uid(update)}"):
         if update.callback_query:
@@ -189,6 +194,9 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     ud, lang = context.user_data, _lang(update, context)
     text = update.message.text
     state = ud.pop("await", None)
+    if state == "post_draft":
+        await shield.on_post_draft(update, context)
+        return
     if state:
         await _on_state(state, update, context, text)
         return
@@ -202,6 +210,10 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 async def on_image(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     lang = _lang(update, context)
     msg = update.message
+    if context.user_data.get("await") == "post_draft":
+        context.user_data.pop("await")
+        await shield.on_post_draft(update, context)
+        return
     media = msg.photo[-1] if msg.photo else msg.document
     tg_file = await media.get_file()
     data = bytes(await tg_file.download_as_bytearray())  # RAM only, never written
@@ -473,8 +485,14 @@ def build_application(token: str) -> Application:
     app.add_handler(CommandHandler("hide", hide, filters=PRIVATE))
     app.add_handler(CommandHandler("wipe", wipe_cmd, filters=PRIVATE))
     app.add_handler(CommandHandler("lang", lang_cmd, filters=PRIVATE))
+    app.add_handler(CommandHandler("post", shield.post_cmd, filters=PRIVATE))
+    app.add_handler(CommandHandler("summary", shield.summary_cmd, filters=PRIVATE))
+    app.add_handler(ChatMemberHandler(shield.on_my_chat_member, ChatMemberHandler.MY_CHAT_MEMBER))
+    app.add_handler(CallbackQueryHandler(shield.on_post_callback, pattern=r"^c:"))
     app.add_handler(CallbackQueryHandler(on_callback))
     app.add_handler(MessageHandler(PRIVATE & filters.TEXT & ~filters.COMMAND, on_text))
     app.add_handler(MessageHandler(PRIVATE & (filters.PHOTO | filters.Document.IMAGE), on_image))
+    groups = filters.ChatType.GROUPS & (filters.TEXT | filters.CAPTION) & ~filters.COMMAND
+    app.add_handler(MessageHandler(groups, shield.on_group_message))
     app.add_error_handler(on_error)
     return app

@@ -46,8 +46,10 @@ def cmd_list(args) -> None:
     if not rows:
         print("No applications.")
     for r in rows:
-        print(f"{r['id'][:8]}  {r['status']:<8}  {r['created_at'][:10]}  {r['institution']}  "
-              f"<{r['email']}>")
+        print(
+            f"{r['id'][:8]}  {r['status']:<8}  {r['created_at'][:10]}  {r['institution']}  "
+            f"<{r['email']}>"
+        )
 
 
 def cmd_show(args) -> None:

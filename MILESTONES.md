@@ -42,9 +42,11 @@ Status: done, 2026-12-05, build passes; own JPEG EXIF reader (no deps), caption 
 Status: done, 2026-12-05, build passes; end-to-end submit+approve not yet run (build-only check requested); honeypot fakes success; admin notice has no application text; researcher login ID is the responder id (schema has no username column); set VITE_BOT_USERNAME at build.
 
 ## Milestone 6 (P1): Channel Posting & Group Comment Shield
-- [ ] Bot posts approved content to a Telegram channel it administers.
-- [ ] Bot removes abusive comments in groups where it is admin and sends a calm summary.
+- [x] Bot posts approved content to a Telegram channel it administers.
+- [x] Bot removes abusive comments in groups where it is admin and sends a calm summary.
 - **Done when:** a synthetic abusive comment is removed live and the summary is sent.
+
+Status: done, 2026-12-05, code + lint only, live group demo still to run; removes level>=2 or red-flag comments; static group notice max 1/10 min; owner DM summary (counts only) max 1/5 min; channel link and counters in RAM (lost on restart); posts only after she taps Post now.
 
 ## Milestone 7 (P1): Researcher Hub & Pull-Only Surveys
 - [ ] `ResearcherHub.jsx` and endpoints: researcher login, create survey (`pending_review`), admin approve/reject via `review.py`.

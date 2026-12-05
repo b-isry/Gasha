@@ -284,3 +284,107 @@ LANG_NAMES = {"en": "English", "am": "አማርኛ", "om": "Afaan Oromoo"}
 def t(lang: str, key: str, **kwargs) -> str:
     text = STRINGS.get(lang, EN).get(key) or EN[key]
     return text.format(**kwargs) if kwargs else text
+
+
+# --- M6: channel posting & group comment shield ---------------------------------------
+EN.update(
+    {
+        "channel_howto": "To post to your channel: add @{bot} as an admin of the channel with "
+        "the 'Post messages' right. I'll confirm here, then use /post.",
+        "channel_linked": "✅ I can now post to “{title}”. Use /post to send a post. "
+        "Nothing is posted until you tap “Post now”.",
+        "post_send": "Send the text or photo you want to post to “{title}”.",
+        "post_as_photo": "Please send it as a photo, not as a file (Telegram removes hidden "
+        "location from photos), or clean it first in “Check before posting”.",
+        "post_check_green": "Looks safe to post.",
+        "post_check_yellow": "Think before posting:",
+        "post_check_red": "Risky: this shares personal details:",
+        "post_r_phone_number": "a phone number",
+        "post_r_id_number": "an ID or account number",
+        "post_r_address": "your address or that you are home alone",
+        "post_r_location_word": "a place name",
+        "btn_post_now": "✅ Post now",
+        "post_done": "✅ Posted to “{title}”.",
+        "post_failed": "I couldn't post. Check that I'm still an admin with 'Post messages'.",
+        "post_cancelled": "Cancelled. Nothing was posted.",
+        "shield_on": "🛡 Comment shield is on in “{title}”. I'll remove abusive comments and "
+        "send you a short summary here. You won't need to read them.",
+        "shield_need_admin": "To shield “{title}”, make me an admin with the 'Delete messages' "
+        "right.",
+        "shield_group_notice": "🛡 Some comments were removed because they broke this "
+        "group's safety rules.",
+        "shield_summary": "🛡 “{title}”: I removed {n} comment(s). You don't need to read them.",
+        "shield_total": "🛡 “{title}”: {n} comment(s) removed so far.",
+        "shield_none": "No shielded groups yet. Add me as an admin of a group to start.",
+        "flag_scam": "Scam",
+        "flag_phishing": "Login-code trick",
+        "flag_telebirr_extortion": "Money demand (Telebirr)",
+    }
+)
+AM.update(
+    {
+        "channel_howto": "ወደ ቻናልሽ ለመለጠፍ፦ @{bot}ን 'Post messages' ፈቃድ ያለው የቻናሉ አስተዳዳሪ "
+        "አድርጊ። እዚህ አረጋግጣለሁ፤ ከዚያ /post ተጠቀሚ።",
+        "channel_linked": "✅ አሁን ወደ “{title}” መለጠፍ እችላለሁ። ለመለጠፍ /post ተጠቀሚ። "
+        "“አሁን ለጥፍ” እስክትጫኚ ድረስ ምንም አይለጠፍም።",
+        "post_send": "ወደ “{title}” መለጠፍ የምትፈልጊውን ጽሑፍ ወይም ፎቶ ላኪ።",
+        "post_as_photo": "እባክሽ እንደ ፋይል ሳይሆን እንደ ፎቶ ላኪው (ቴሌግራም ከፎቶ የተደበቀ ቦታን ያስወግዳል)፣ "
+        "ወይም መጀመሪያ በ“ከመለጠፍሽ በፊት ፈትሺ” አጽጂው።",
+        "post_check_green": "ለመለጠፍ ደህና ይመስላል።",
+        "post_check_yellow": "ከመለጠፍሽ በፊት አስቢ፦",
+        "post_check_red": "አደገኛ፦ ይህ የግል መረጃ ያጋራል፦",
+        "post_r_phone_number": "ስልክ ቁጥር",
+        "post_r_id_number": "መታወቂያ ወይም የሂሳብ ቁጥር",
+        "post_r_address": "አድራሻሽ ወይም ብቻሽን ቤት መሆንሽ",
+        "post_r_location_word": "የቦታ ስም",
+        "btn_post_now": "✅ አሁን ለጥፍ",
+        "post_done": "✅ ወደ “{title}” ተለጥፏል።",
+        "post_failed": "መለጠፍ አልቻልኩም። አሁንም 'Post messages' ፈቃድ ያለኝ አስተዳዳሪ መሆኔን አረጋግጪ።",
+        "post_cancelled": "ተሰርዟል። ምንም አልተለጠፈም።",
+        "shield_on": "🛡 በ“{title}” የአስተያየት ጋሻ በርቷል። ጸያፍ አስተያየቶችን አስወግዳለሁ፤ አጭር "
+        "ማጠቃለያ እዚህ እልክልሻለሁ። እነሱን ማንበብ አያስፈልግሽም።",
+        "shield_need_admin": "“{title}”ን ለመጠበቅ 'Delete messages' ፈቃድ ያለው አስተዳዳሪ አድርጊኝ።",
+        "shield_group_notice": "🛡 አንዳንድ አስተያየቶች የዚህን ቡድን የደህንነት ደንቦች ስለጣሱ ተወግደዋል።",
+        "shield_summary": "🛡 “{title}”፦ {n} አስተያየት አስወግጃለሁ። ማንበብ አያስፈልግሽም።",
+        "shield_total": "🛡 “{title}”፦ እስካሁን {n} አስተያየት ተወግዷል።",
+        "shield_none": "እስካሁን የተጠበቀ ቡድን የለም። ለመጀመር የቡድን አስተዳዳሪ አድርጊኝ።",
+        "flag_scam": "ማጭበርበር",
+        "flag_phishing": "የመግቢያ ኮድ ማታለል",
+        "flag_telebirr_extortion": "የገንዘብ ጥያቄ (ቴሌብር)",
+    }
+)
+OM.update(
+    {
+        "channel_howto": "Chaanaalii keetti maxxansuuf: @{bot} mirga 'Post messages' qabu "
+        "bulchaa chaanaalichaa godhi. As nan mirkaneessa; achiis /post fayyadami.",
+        "channel_linked": "✅ Amma “{title}” irratti maxxansuu nan danda'a. Maxxansuuf /post "
+        "fayyadami. Hanga “Amma maxxansi” tuqxutti homtuu hin maxxanfamu.",
+        "post_send": "Barreeffama ykn suuraa “{title}” irratti maxxansuu barbaaddu ergi.",
+        "post_as_photo": "Maaloo akka faayiliitti osoo hin taane akka suuraatti ergi (Telegram "
+        "bakka dhokataa suuraa irraa haqa), ykn dura “Osoo hin maxxansiin dura sakatta'i” "
+        "keessatti qulqulleessi.",
+        "post_check_green": "Maxxansuuf nagaa fakkaata.",
+        "post_check_yellow": "Osoo hin maxxansiin dura yaadi:",
+        "post_check_red": "Balaa qaba: kun odeeffannoo dhuunfaa qooda:",
+        "post_r_phone_number": "lakkoofsa bilbilaa",
+        "post_r_id_number": "lakkoofsa eenyummaa ykn herregaa",
+        "post_r_address": "teessoo kee ykn kophaa kee mana jiraachuu kee",
+        "post_r_location_word": "maqaa bakkaa",
+        "btn_post_now": "✅ Amma maxxansi",
+        "post_done": "✅ “{title}” irratti maxxanfameera.",
+        "post_failed": "Maxxansuu hin dandeenye. Ammas mirga 'Post messages' qabaachuu koo "
+        "mirkaneessi.",
+        "post_cancelled": "Haqameera. Homtuu hin maxxanfamne.",
+        "shield_on": "🛡 Gaachanni yaadaa “{title}” keessatti banameera. Yaada arrabsoo nan "
+        "haqa; cuunfaa gabaabaa as siif nan erga. Isaan dubbisuun si hin barbaachisu.",
+        "shield_need_admin": "“{title}” eeguuf, mirga 'Delete messages' qabu bulchaa na godhi.",
+        "shield_group_notice": "🛡 Yaadonni tokko tokko seera nageenya garee kanaa waan cabsaniif "
+        "haqamaniiru.",
+        "shield_summary": "🛡 “{title}”: yaada {n} haqeera. Dubbisuun si hin barbaachisu.",
+        "shield_total": "🛡 “{title}”: hanga ammaatti yaadni {n} haqameera.",
+        "shield_none": "Hanga ammaatti gareen eegamu hin jiru. Jalqabuuf bulchaa garee na godhi.",
+        "flag_scam": "Gowwoomsaa",
+        "flag_phishing": "Tooftaa koodii seensaa",
+        "flag_telebirr_extortion": "Gaaffii maallaqaa (Telebirr)",
+    }
+)

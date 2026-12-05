@@ -78,3 +78,12 @@ def languages() -> M:
 
 def accept_invite(lang: str, invite_id: str) -> M:
     return M([[B(t(lang, "btn_accept"), callback_data=f"a:{invite_id}")]])
+
+
+def post_confirm(lang: str) -> M:
+    return M(
+        [
+            [B(t(lang, "btn_post_now"), callback_data="c:post")],
+            [B(t(lang, "btn_cancel"), callback_data="c:cancel")],
+        ]
+    )
