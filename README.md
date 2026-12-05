@@ -84,9 +84,19 @@ So Gasha's first message and main button is **"Before you block, save the proof.
 - **Link and number check.** Any message containing a link is checked for lookalike and punycode domains, brand impersonation (Telebirr, CBE, Ethio Telecom), redirect chains, domain age and a phishing feed. Numbers get a format and sender-type check, with a clear note that Gasha cannot verify who owns a number. Domains are shown defanged (`example[.]com`) and link previews are off.
 - **Stalking Shield and Security Checkup Wizard.** Tracks repeat and multi-account harassment timelines, guides Telegram privacy settings and active-session checks, and warns to consult a helpline before removing suspected spyware.
 - **Non-conversational boundary filter.** One fixed, vetted boundary notice she can copy. The bot never chats back and forth with an abuser.
-- **Disguise mode.** Neutral decoy screen and decoy PIN, no "GBV" wording in notifications, quick Hide (which also removes the photo-check button).
+- **Disguise mode: a recipe bot on the outside.** When anyone opens the bot, it looks and talks like an ordinary food recipe bot. Decoy PIN, no "GBV" wording in notifications, and quick Hide (which also removes the photo-check button). See [How the disguise works](#how-the-disguise-works).
 - **`/wipe`.** Permanent erasure across all tables, followed by a WAL checkpoint and VACUUM. Requires the PIN if one is set.
 - **Optional surveys menu.** Pull-only research surveys with Start / Skip / Don't ask again.
+
+#### How the disguise works
+
+1. **It opens as a recipe bot.** On `/start`, the bot shows food recipes and cooking tips. Anyone who checks her phone sees an ordinary cooking chat.
+2. **"Prepare new food" is the secret door.** When she chooses "prepare new food", the bot asks for her **PIN**.
+3. **The right PIN opens the safety menu:** check a message or screenshot, save proof, get help, Friends Circle and more.
+4. **A wrong PIN or the decoy PIN shows more recipes.** Nothing reveals that a safety tool is hidden. After 5 wrong tries, the PIN is locked for 15 minutes.
+5. **It locks itself again** after 5 minutes without use, or right away when she taps **Hide**, and goes back to the recipe screen.
+
+The bot's real name is kept private and is not written in this repository. The PIN is what protects her, so the disguise stays safe even if someone knows how it works.
 
 ### 2. Safe Proof Box
 
