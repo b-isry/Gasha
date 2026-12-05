@@ -4,8 +4,25 @@
 
 from telegram import InlineKeyboardButton as B
 from telegram import InlineKeyboardMarkup as M
+from telegram import KeyboardButton, ReplyKeyboardMarkup, WebAppInfo
 
 from app.bot.i18n import LANG_NAMES, t
+from app.config import settings
+
+
+def miniapp_url() -> str:
+    """Public HTTPS URL of the Mini App, or '' when the server has no public URL."""
+    base = settings.webhook_url.rstrip("/")
+    return base + "/miniapp" if base.startswith("https://") else ""
+
+
+def photo_keyboard(lang: str) -> ReplyKeyboardMarkup | None:
+    """Reply-keyboard button: only Mini Apps opened this way can use sendData."""
+    url = miniapp_url()
+    if not url:
+        return None
+    button = KeyboardButton(t(lang, "btn_check_photo"), web_app=WebAppInfo(url=url))
+    return ReplyKeyboardMarkup([[button]], resize_keyboard=True, is_persistent=True)
 
 
 def main_menu(lang: str) -> M:
@@ -27,15 +44,25 @@ def main_menu(lang: str) -> M:
     )
 
 
-def result_kb(lang: str) -> M:
+def result_kb(lang: str, deep: bool = False) -> M:
+    rows = [[B(t(lang, "btn_save"), callback_data="p:save")]]
+    if deep:  # only when AI_MODE=hosted and a key is set
+        rows.append([B(t(lang, "btn_deep"), callback_data="d:ask")])
+    rows += [
+        [
+            B(t(lang, "btn_alert"), callback_data="f:alert"),
+            B(t(lang, "btn_hide"), callback_data="m:hide"),
+        ],
+        [B(t(lang, "btn_menu"), callback_data="m:menu")],
+    ]
+    return M(rows)
+
+
+def deep_consent(lang: str) -> M:
     return M(
         [
-            [B(t(lang, "btn_save"), callback_data="p:save")],
-            [
-                B(t(lang, "btn_alert"), callback_data="f:alert"),
-                B(t(lang, "btn_hide"), callback_data="m:hide"),
-            ],
-            [B(t(lang, "btn_menu"), callback_data="m:menu")],
+            [B(t(lang, "btn_deep_yes"), callback_data="d:yes")],
+            [B(t(lang, "btn_cancel"), callback_data="d:no")],
         ]
     )
 

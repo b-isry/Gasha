@@ -39,7 +39,7 @@ class FakeChat:
     def __init__(self):
         self.sent: list[tuple[str, object]] = []
 
-    async def send_message(self, text, reply_markup=None):
+    async def send_message(self, text, reply_markup=None, **_kwargs):
         self.sent.append((text, reply_markup))
         return FakeMessage(self, text)
 
@@ -52,7 +52,7 @@ class FakeMessage:
     async def delete(self):
         self.deleted = True
 
-    async def reply_text(self, text, reply_markup=None):
+    async def reply_text(self, text, reply_markup=None, **_kwargs):
         return await self.chat.send_message(text, reply_markup)
 
 
