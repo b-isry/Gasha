@@ -711,3 +711,8 @@ OM.update(
         "deebi'ii ergi.",
     }
 )
+
+# --- M12: Mini App Proof Box button ----------------------------------------------------------
+EN.update({"btn_proof_app": "📱 Proof Box app"})
+AM.update({"btn_proof_app": "📱 የማስረጃ ሳጥን መተግበሪያ"})
+OM.update({"btn_proof_app": "📱 Appii Sanduuqa Ragaa"})

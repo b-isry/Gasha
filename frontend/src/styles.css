@@ -89,3 +89,19 @@ a { color: var(--brand); }
 .timeline { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .timeline th, .timeline td { border-bottom: 1px solid var(--line); padding: 0.4rem; text-align: left; vertical-align: top; }
 .timeline code { font-size: 0.7rem; word-break: break-all; }
+
+/* Mini App: tabs and Proof Box */
+.tabs { display: flex; gap: 0.4rem; padding: 0.6rem 1.25rem 0; max-width: 640px; margin: 0 auto; }
+.tabs a {
+  flex: 1; text-align: center; padding: 0.5rem; border-radius: 10px; text-decoration: none;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 600;
+}
+.tabs a.active { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.btn.danger { border-color: var(--red); color: var(--red); background: var(--card); }
+.field select {
+  width: 100%; font: inherit; padding: 0.6rem 0.7rem; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--card); color: var(--ink);
+}
+.proof-list { list-style: none; padding: 0; margin: 0.5rem 0; }
+.proof-list li { border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem; margin: 0.4rem 0; background: var(--card); }
+.hash { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; word-break: break-all; }

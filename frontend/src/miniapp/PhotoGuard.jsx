@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { readExif, stripMetadata } from './exif.js';
 import { captionRisk } from './captionRules.js';
-import { canSendData, clipUtf8, webApp } from './telegram.js';
+import { canSendData, clipUtf8, inTelegram, webApp } from './telegram.js';
+import { sha256Hex } from './proofApi.js';
 import { t } from '../i18n.js';
 
 // Everything here runs in browser RAM: no image upload, no localStorage, no IndexedDB.
@@ -17,7 +18,7 @@ function worst(...badges) {
   return badges.filter((b) => b in RANK).reduce((a, b) => (RANK[b] > RANK[a] ? b : a), 'green');
 }
 
-export default function PhotoGuard({ lang }) {
+export default function PhotoGuard({ lang, onSaveProof }) {
   const [file, setFile] = useState(null);
   const [caption, setCaption] = useState('');
   const [busy, setBusy] = useState('');
@@ -31,7 +32,7 @@ export default function PhotoGuard({ lang }) {
   const inputRef = useRef(null);
   const imgRef = useRef(null);
   const sendable = canSendData();
-  const inTelegram = Boolean(webApp()?.initData);
+  const inTg = inTelegram();
 
   // Revoke object URLs when they change or the component unmounts.
   useEffect(() => () => previewUrl && URL.revokeObjectURL(previewUrl), [previewUrl]);
@@ -47,8 +48,28 @@ export default function PhotoGuard({ lang }) {
     }
     back.show();
     back.onClick(clear);
-    return () => back.offClick(clear);
+    return () => {
+      back.offClick(clear);
+      back.hide();
+    };
   }, [file]);
+
+  // Proof Box gets the SHA-256 of the ORIGINAL file (made here) and codes, never the photo.
+  async function saveToProof() {
+    if (!file || !result) return;
+    try {
+      const details = [];
+      if (result.meta?.gps) details.push('gps');
+      if (result.meta?.make || result.meta?.model) details.push('device');
+      if (result.meta?.dateTime) details.push('time');
+      if (result.nsfw === 'red' || result.nsfw === 'yellow') details.push('nudity');
+      if (result.cap.reasons.length) details.push('caption_personal');
+      const hash = await sha256Hex(new Uint8Array(await file.arrayBuffer()));
+      onSaveProof?.({ evidence_hash: hash, source: 'photo', size: file.size, details });
+    } catch {
+      setError(t(lang, 'pg_error'));
+    }
+  }
 
   const ocrRisk = useMemo(() => (ocrText ? captionRisk(ocrText) : null), [ocrText]);
 
@@ -226,6 +247,11 @@ export default function PhotoGuard({ lang }) {
                 {t(lang, 'pg_share')}
               </button>
             )}
+            {onSaveProof && (
+              <button type="button" className="btn" onClick={saveToProof}>
+                {t(lang, 'pg_save_proof')}
+              </button>
+            )}
           </div>
           <p className="muted">💡 {t(lang, 'pg_tip')}</p>
         </section>
@@ -258,7 +284,7 @@ export default function PhotoGuard({ lang }) {
                   <p className="hint">{t(lang, 'pg_send_note')}</p>
                 </>
               ) : (
-                inTelegram && <p className="hint">{t(lang, 'pg_send_how')}</p>
+                inTg && <p className="hint">{t(lang, 'pg_send_how')}</p>
               )}
             </>
           ) : (

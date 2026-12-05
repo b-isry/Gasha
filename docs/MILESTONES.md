@@ -92,8 +92,13 @@ Status: done, 2026-12-05, build passes; headless Edge run against FastAPI with t
 Status: done, 2026-12-05, 100 tests pass (20 new) + ruff clean; no real Gemini call made (no key), so request shape follows the REST docs and must be tried once with a real key before the demo; levels are string enums ("0"–"5") because Gemini schema enums are strings, and 0 = nothing found; the consent screen does not repeat the message text (avoids re-exposure); bot keeps only the redacted copy in RAM for 5 min; am/om consent text needs native review.
 
 ## Milestone 12: Mini App Proof Box
-- [ ] Proof Box in the Mini App (initData + PIN): list, add from text, export PDF, wipe, decoy PIN behaviour.
+- [x] `ProofBox.jsx` at `/miniapp#proof` (hash routing; bot button uses `?view=proof#proof` in case Telegram rewrites the hash): PIN screen, list (date, category, code summary, fingerprint), add from pasted text or a photo-check result (SHA-256 made in the browser; only the hash + category/size/detail codes are sent), export PDF, wipe with a confirm step.
+- [x] PIN and items in React state only; lock on button, on leaving the tab and after 5 minutes without activity; 423 shows the unlock time; decoy PIN handled by the server; `fetch` with `cache: 'no-store'`, server sends `no-store`.
+- [x] Bot menu: "📱 Proof Box app" `web_app` button next to the in-chat Proof Box (en/am/om).
+- [x] Backend (same initData + PIN auth, no new auth): `GET /api/v1/proof` lists items; `POST /proof` also accepts `evidence_hash` + enum codes, and the server builds the summary from codes (no client free text stored).
 - **Done when:** tests cover 401/423 and the decoy path; build passes.
+
+Status: done, 2026-12-05, `npm run build` passes; 107 tests + ruff pass (3 new backend tests: hash-only add + list, free-text rejection, list auth; existing tests cover 423 and decoy). Browser/phone test not run here (team will run DEMO_RUNBOOK 4c). PDF download from a blob may be blocked in some Telegram WebViews; the bot's Export PDF is the fallback. Item summaries are server-built English codes. am/om strings need native review.
 
 ## Milestone 13: Social Triage
 - [ ] Summaries of abusive comments across shielded groups and Pages, grouped by category and urgency, without making her read them.

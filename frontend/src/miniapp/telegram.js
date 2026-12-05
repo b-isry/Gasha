@@ -43,8 +43,16 @@ export function telegramLang() {
 // Menu-button and link launches carry a query_id (or nothing at all) instead.
 export function canSendData() {
   const app = webApp();
-  return Boolean(app && app.platform !== 'unknown' && app.initData && !app.initDataUnsafe?.query_id);
+  return Boolean(inTelegram() && !app.initDataUnsafe?.query_id);
 }
+
+export function inTelegram() {
+  const app = webApp();
+  return Boolean(app && app.platform && app.platform !== 'unknown');
+}
+
+// Signed launch data for our API (validated by the server). Never stored by us.
+export const initData = () => webApp()?.initData || '';
 
 export const SEND_LIMIT_BYTES = 4096;
 

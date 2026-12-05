@@ -25,9 +25,13 @@ def photo_keyboard(lang: str) -> ReplyKeyboardMarkup | None:
 
 
 def main_menu(lang: str) -> M:
+    proof_row = [B(t(lang, "btn_proof"), callback_data="m:proof")]
+    url = miniapp_url()
+    if url:  # Mini App Proof Box (initData + PIN); the in-chat Proof Box stays too
+        proof_row.append(B(t(lang, "btn_proof_app"), web_app=WebAppInfo(url=url + "?view=proof#proof")))
     return M(
         [
-            [B(t(lang, "btn_proof"), callback_data="m:proof")],
+            proof_row,
             [B(t(lang, "btn_friends"), callback_data="m:friends")],
             [B(t(lang, "btn_boundary"), callback_data="m:boundary")],
             [B(t(lang, "btn_surveys"), callback_data="s:list")],

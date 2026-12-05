@@ -130,3 +130,65 @@ def test_wipe_cascades_and_scrubs_file(db_path):
     assert b"ZEBRA-FRIEND-LABEL" not in _raw_bytes(db_path)
     wal = Path(str(db_path) + "-wal")
     assert not wal.exists() or wal.stat().st_size == 0
+
+
+# --- M12: Mini App Proof Box (hash made on the phone, list endpoint) -------------------------
+
+PHONE_HASH = hashlib.sha256(SECRET_TEXT.encode()).hexdigest()
+
+
+def test_miniapp_add_sends_hash_only_and_lists(db_path):
+    _new_user(decoy="1111")
+    body = {"pin": PIN, "evidence_hash": PHONE_HASH, "category": "blackmail", "size": 70}
+    r = client.post("/api/v1/proof", json=body, headers=_headers())
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
+    assert r.json()["item"]["threat_level"] == 3
+
+    photo = {
+        "pin": PIN,
+        "evidence_hash": "a" * 64,
+        "source": "photo",
+        "size": 2048,
+        "details": ["gps", "device"],
+    }
+    assert client.post("/api/v1/proof", json=photo, headers=_headers()).status_code == 200
+
+    r = client.get("/api/v1/proof", headers={**_headers(), "X-Gasha-Pin": PIN})
+    items = r.json()["items"]
+    assert r.headers["cache-control"] == "no-store"
+    assert [i["evidence_hash"] for i in items] == [PHONE_HASH, "a" * 64]
+    assert "gps, device" in items[1]["redacted_summary"]
+    assert SECRET_TEXT not in _raw_bytes(db_path).decode("utf-8", "ignore")
+
+    # Decoy PIN: an empty box, and adding looks normal but stores nothing.
+    decoy = {**body, "pin": "1111"}
+    assert client.post("/api/v1/proof", json=decoy, headers=_headers()).json()["saved"]
+    r = client.get("/api/v1/proof", headers={**_headers(), "X-Gasha-Pin": "1111"})
+    assert r.json()["items"] == []
+    r = client.get("/api/v1/proof", headers={**_headers(), "X-Gasha-Pin": PIN})
+    assert len(r.json()["items"]) == 2
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {},  # neither text nor hash
+        {"text": "x", "evidence_hash": "a" * 64},  # both
+        {"evidence_hash": "not-a-hash"},
+        {"evidence_hash": "a" * 64, "category": "free text here"},
+        {"evidence_hash": "a" * 64, "details": ["my address is ..."]},
+    ],
+)
+def test_miniapp_add_rejects_free_text(db_path, extra):
+    _new_user()
+    r = client.post("/api/v1/proof", json={"pin": PIN, **extra}, headers=_headers())
+    assert r.status_code == 422
+
+
+def test_list_needs_telegram_and_pin(db_path):
+    _new_user()
+    assert client.get("/api/v1/proof", headers={"X-Gasha-Pin": PIN}).status_code == 401
+    assert (
+        client.get("/api/v1/proof", headers={**_headers(), "X-Gasha-Pin": "0000"}).status_code
+        == 401
+    )

@@ -60,6 +60,21 @@ Needs `GASHA_WEBHOOK_URL` set to the public **HTTPS** URL and a fresh `npm run b
 - [ ] **sendData reaches the bot:** open the page from the **📷 Check a photo** reply-keyboard button (not the menu button), read text from a synthetic threat screenshot, tap **Send screenshot text to Gasha for analysis**. The Mini App closes and the bot replies "📷 I checked the text…" with a badge. From the menu button the page explains how to send instead.
 - [ ] **Hide:** tap 🙈 Hide. The reply-keyboard button disappears and the notes screen looks ordinary.
 
+## 4c. Live test: Mini App Proof Box (real phone, synthetic data only)
+
+Set up first: in the bot chat, create a Proof Box with a real PIN and a decoy PIN.
+
+- [ ] **Open:** bot menu → **📱 Proof Box app** opens the Mini App on the Proof Box tab (`/miniapp?view=proof#proof`). The tabs switch between photo check and Proof Box.
+- [ ] **PIN:** a wrong PIN shows "Wrong PIN, or there is no Proof Box yet". Five wrong PINs show the lockout message with an unlock time (423). Wait or use another account to continue.
+- [ ] **List:** the real PIN shows the items saved earlier in the bot (date, category, summary, first 16 characters of the fingerprint).
+- [ ] **Add from text:** paste a synthetic threat, pick a category, save. In remote debugging (see 4b), the `POST /api/v1/proof` body has `evidence_hash`, `category`, `size` and **no text**.
+- [ ] **Add from photo check:** check a photo → **🗂 Save to Proof Box** → enter PIN → save. The request has the hash and detail codes only, no image.
+- [ ] **Export:** **📄 Export PDF** → **Save PDF** opens or downloads `record.pdf` and shows its SHA-256. If the phone blocks the download, use 📄 Export PDF in the bot chat (state this, do not hide it).
+- [ ] **Auto-lock:** leave the Proof Box untouched for 5 minutes. It returns to the PIN screen and the list is gone. Switching to the photo tab also locks it.
+- [ ] **Decoy PIN:** open with the decoy PIN. The box looks empty, adding "works", and reopening with the real PIN shows the decoy add was not stored.
+- [ ] **Wipe:** **🗑 Delete everything** → confirm. The real PIN then gets "Wrong PIN, or there is no Proof Box yet". With the decoy PIN, wipe looks the same but nothing is deleted.
+- [ ] **No storage:** Application tab shows empty Local Storage and no IndexedDB; API responses carry `Cache-Control: no-store`.
+
 ## 5. Honest limits to state if asked
 
 SQLite is not encrypted at rest (sensitive fields are Fernet-encrypted). Free hosting may lose data on restart. Rate limits and survey opt-outs are in memory. Amharic/Oromo wording and legal references need expert review. The classifier is rule-based and will miss some abuse.

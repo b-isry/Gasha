@@ -109,7 +109,27 @@ class PinBody(BaseModel):
 
 
 class ProofBody(PinBody):
-    text: str = Field(min_length=1, max_length=4000)
+    # Either the text (bot/web: hashed here, never stored) or, from the Mini App, a
+    # SHA-256 made on her phone plus codes. Free text from the Mini App is never stored.
+    text: str | None = Field(default=None, min_length=1, max_length=4000)
+    evidence_hash: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    category: Literal[vault.PROOF_CATEGORIES] = "other"
+    source: Literal["text", "photo"] = "text"
+    size: int = Field(default=0, ge=0, le=100_000_000)
+    details: list[Literal[vault.PHOTO_DETAILS]] = Field(default_factory=list, max_length=5)
+
+    @model_validator(mode="after")
+    def _one_source(self):
+        if (self.text is None) == (self.evidence_hash is None):
+            raise ValueError("send either text or evidence_hash")
+        return self
+
+    def evidence(self) -> dict:
+        if self.text is not None:
+            return vault.evidence_from_text(self.text)
+        return vault.evidence_from_codes(
+            self.evidence_hash, self.category, self.source, self.size, list(self.details)
+        )
 
 
 def _telegram_user(request: Request) -> str:
@@ -139,15 +159,32 @@ def _auth(conn, tg_id: str, pin: str):
     return user, mode
 
 
+NO_STORE = {"Cache-Control": "no-store"}
+
+
 @router.post("/proof")
-async def add_proof(body: ProofBody, request: Request):
+async def add_proof(body: ProofBody, request: Request, response: Response):
     tg_id = _telegram_user(request)
-    evidence = vault.evidence_from_text(body.text)
+    evidence = body.evidence()
     with session() as conn:
         user, mode = _auth(conn, tg_id, body.pin)
         if mode == "real":  # decoy PIN: look normal, store nothing
             vault.add_proof(conn, user["id"], evidence)
-    return {"saved": True, "evidence_hash": evidence["evidence_hash"]}
+    response.headers.update(NO_STORE)
+    # The item is returned in both modes so the Mini App looks the same with a decoy PIN.
+    item = {**evidence, "created_at": vault.now_iso()}
+    return {"saved": True, "evidence_hash": evidence["evidence_hash"], "item": item}
+
+
+@router.get("/proof")
+async def list_proof(request: Request, response: Response):
+    """Proof Box items (hash, category, code summary, date). Decoy PIN: an empty box."""
+    tg_id = _telegram_user(request)
+    with session() as conn:
+        user, mode = _auth(conn, tg_id, request.headers.get("X-Gasha-Pin", ""))
+        items = vault.list_proofs(conn, user["id"]) if mode == "real" else []
+    response.headers.update(NO_STORE)
+    return {"items": items}
 
 
 @router.get("/proof/export.pdf")

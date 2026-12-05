@@ -9,7 +9,7 @@ import sqlite3
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from app.classifier import classify_message
+from app.classifier import LEVEL_LABELS, classify_message
 from app.security import encryptor, hash_key, hash_secret, sha256_hex, verify_secret
 
 MAX_PIN_ATTEMPTS = 5
@@ -156,6 +156,41 @@ def evidence_from_bytes(data: bytes) -> dict:
         "threat_level": 0,
         "category": "screenshot",
         "redacted_summary": f"Screenshot, {len(data)} bytes (image not stored)",
+    }
+
+
+PROOF_CATEGORIES = (
+    "rude",
+    "sexual_harassment",
+    "blackmail",
+    "stalking",
+    "physical_danger",
+    "scam",
+    "phishing",
+    "telebirr_extortion",
+    "other",
+)
+_CATEGORY_LEVEL = {"telebirr_extortion": 3} | {
+    label: level for level, label in LEVEL_LABELS.items() if level
+}
+PHOTO_DETAILS = ("gps", "device", "time", "nudity", "caption_personal")
+
+
+def evidence_from_codes(
+    evidence_hash: str, category: str, source: str, size: int, details: list[str]
+) -> dict:
+    """Mini App item: the hash was made on her phone. The summary is built here from
+    codes only, so no free text from the client is ever stored."""
+    if source == "photo":
+        found = ", ".join(d for d in PHOTO_DETAILS if d in details) or "none"
+        summary = f"Photo, {size} bytes (image not stored); hidden details found: {found}"
+    else:
+        summary = f"Pasted text, {size} characters (text not stored)"
+    return {
+        "evidence_hash": evidence_hash,
+        "threat_level": _CATEGORY_LEVEL.get(category, 0),
+        "category": category,
+        "redacted_summary": summary + "; added in the Mini App",
     }
 
 
