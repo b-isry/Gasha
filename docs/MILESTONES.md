@@ -59,7 +59,8 @@ Status: done, 2026-12-05, 3 tests pass + build; results are per-question aggrega
 ## Milestone 8 (P1/P2): Policy PDF, Responder Portal, Meta OAuth
 - [x] `GET /api/v1/policy/brief.pdf` (legal lead verifies the references).
 - [x] Zero-storage AI helper page.
-- [ ] P2 only if time remains: responder portal, Meta OAuth and test-account publishing, donate page.
+- [x] P2 only if time remains: responder portal, Meta OAuth and test-account publishing, donate page.
 - **Done when:** the synthetic demo runs end to end. Everything else is shown on slides as roadmap.
 
 Status: partly done, 2026-12-05, policy PDF endpoint + /hub helper built (ruff + build pass); PDF returns 503 until reportlab is installed; legal references marked for legal-lead check; helper is rule-based (no external AI); P2 skipped; docs/API.md and docs/DEMO_RUNBOOK.md written; end-to-end demo not yet run.
+Status (P2): done, 2026-12-05, responder portal (anonymous-first, opt-in contact, first opener claims), Meta OAuth for Facebook Pages (text posts + hide comments; IG roadmap; needs an existing account), donate links to VITE_DONATE_URL; untested live; 45 tests pass + build.
