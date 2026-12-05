@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 import pytest
 
 _TMP = Path(tempfile.mkdtemp(prefix="gasha-test-"))
+os.environ["GASHA_SKIP_DOTENV"] = "1"  # tests never read a developer's .env
 os.environ["GASHA_DB_PATH"] = str(_TMP / "test.db")
 os.environ["TELEGRAM_BOT_TOKEN"] = "123456:TEST-TOKEN"
 os.environ["GASHA_KEY_SALT"] = "test-salt"

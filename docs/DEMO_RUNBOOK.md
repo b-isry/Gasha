@@ -14,7 +14,7 @@ All demo data is synthetic. Use demo Telegram accounts, a demo channel and a dem
 ## 2. Setup checklist (T-30 min)
 
 1. `pip install -r requirements.txt` (check that `reportlab` is installed) and `cd frontend && npm install && VITE_BOT_USERNAME=<demo_bot> npm run build`.
-2. Set environment variables in the shell (the app does not read a `.env` file): `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `GASHA_WEBHOOK_URL=<https tunnel>`, `GASHA_FERNET_KEY`, `GASHA_KEY_SALT`, `GASHA_ADMIN_CHAT_ID`.
+2. Fill in `.env` (copied from `.env.example`; read automatically): `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `GASHA_WEBHOOK_URL=<https tunnel>`, `GASHA_FERNET_KEY`, `GASHA_KEY_SALT`, `GASHA_ADMIN_CHAT_ID`.
 3. Fresh database: delete `gasha.db*`, then `uvicorn app.main:app --port 8000` and start the HTTPS tunnel.
 4. BotFather: set the Mini App URL to `<tunnel>/miniapp`.
 5. On "her" phone: `/start`, create a Proof Box (PIN `4821`, decoy `1111`), invite friend phone (C), accept.

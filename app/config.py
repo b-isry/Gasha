@@ -7,6 +7,26 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
+def load_dotenv(path: Path = ROOT_DIR / ".env") -> None:
+    """Load KEY=VALUE lines from .env. Real env vars win; empty values count as unset.
+    Set GASHA_SKIP_DOTENV=1 to skip (tests do)."""
+    if os.getenv("GASHA_SKIP_DOTENV") == "1" or not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.removeprefix("export ").split("=", 1)
+        key, value = key.strip(), value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+            value = value[1:-1]
+        if key and value and key not in os.environ:
+            os.environ[key] = value
+
+
+load_dotenv()
+
+
 @dataclass(frozen=True)
 class Settings:
     db_path: str = field(default_factory=lambda: os.getenv("GASHA_DB_PATH", "gasha.db"))
