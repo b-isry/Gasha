@@ -1,17 +1,41 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Landing from './portal/Landing.jsx';
 import ResearcherHub from './portal/ResearcherHub.jsx';
 import PublicHub from './portal/PublicHub.jsx';
-import ResponderPortal from './portal/ResponderPortal.jsx';
+import ServiceDashboard from './portal/ServiceDashboard.jsx';
 import LangSwitch from './LangSwitch.jsx';
 import { pickLang } from './i18n.js';
 
 // The Mini App (/miniapp) has its own entry: miniapp.html -> src/miniapp/main.jsx.
+const SERVICE_HASH = '#/service';
+
 // Language lives in memory only (no localStorage / IndexedDB).
 export default function App() {
   const [lang, setLang] = useState(pickLang());
+  const [serviceOpen, setServiceOpen] = useState(
+    () => window.location.hash === SERVICE_HASH,
+  );
   const path = window.location.pathname;
-  const isLanding = !/^\/(research|responder|hub)/.test(path);
+  const isLanding = !/^\/(research|hub)/.test(path);
+
+  // Hidden service dashboard: no public link. Ctrl+Shift+X anywhere opens it;
+  // on a phone, typing #/service in the address does the same.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'X' || e.key === 'x')) {
+        window.location.hash = SERVICE_HASH;
+      }
+    };
+    const onHash = () => setServiceOpen(window.location.hash === SERVICE_HASH);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('hashchange', onHash);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('hashchange', onHash);
+    };
+  }, []);
+
+  if (serviceOpen) return <ServiceDashboard />;
 
   // The landing page carries its own language switch in its header.
   if (isLanding) return <Landing lang={lang} setLang={setLang} />;
@@ -21,8 +45,6 @@ export default function App() {
       <LangSwitch lang={lang} setLang={setLang} />
       {path.startsWith('/research') ? (
         <ResearcherHub />
-      ) : path.startsWith('/responder') ? (
-        <ResponderPortal />
       ) : (
         <PublicHub lang={lang} />
       )}

@@ -58,10 +58,10 @@ def _lang(context) -> str:
 def _menu(lang: str, owner: int, more: bool) -> M:
     rows = []
     if more:
-        rows.append([B(t(lang, "btn_review_more"), callback_data="r:more")])
+        rows.append([B(t(lang, "btn_review_more"), callback_data="v:more")])
     if triage.provider.ai_enabled():
         key = "btn_review_deep_off" if triage.deep_enabled(owner) else "btn_review_deep_on"
-        rows.append([B(t(lang, key), callback_data="r:deep")])
+        rows.append([B(t(lang, key), callback_data="v:deep")])
     return M(rows)
 
 
@@ -86,8 +86,8 @@ async def _show(update: Update, context) -> None:
             reply_markup=M(
                 [
                     [
-                        B(t(lang, "btn_review_hide"), callback_data=f"r:h:{item.id}"),
-                        B(t(lang, "btn_review_keep"), callback_data=f"r:k:{item.id}"),
+                        B(t(lang, "btn_review_hide"), callback_data=f"v:h:{item.id}"),
+                        B(t(lang, "btn_review_keep"), callback_data=f"v:k:{item.id}"),
                     ]
                 ]
             ),

@@ -17,7 +17,7 @@ All demo data is synthetic. Use demo Telegram accounts, a demo channel and a dem
 2. Fill in `.env` (copied from `.env.example`; read automatically): `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `GASHA_WEBHOOK_URL=<https tunnel>`, `GASHA_FERNET_KEY`, `GASHA_KEY_SALT`, `GASHA_ADMIN_CHAT_ID`.
 3. Fresh database: delete `gasha.db*`, then `uvicorn app.main:app --port 8000` and start the HTTPS tunnel.
 4. BotFather: set the Mini App URL to `<tunnel>/miniapp`.
-5. On "her" phone: `/start`, create a Proof Box (PIN `4821`, decoy `1111`), invite friend phone (C), accept.
+5. On "her" phone: `/start`, pick **English** (the recipe screen appears), tap **➕ Add new recipe**, send PIN `4821` twice, then decoy `1111` (the real menu appears), invite friend phone (C), accept.
 6. Add the bot as admin to the demo channel (Post messages) and demo group (Delete messages).
 7. Pre-create one fictional researcher (submit the form, `review.py approve`) and one approved survey with 4 synthetic responses, so the 5th unlocks results live.
 8. Prepare a test photo **with** GPS EXIF (a demo photo of an object, no faces).
@@ -30,7 +30,7 @@ All demo data is synthetic. Use demo Telegram accounts, a demo channel and a dem
 | 0:00–0:30 | D | Landing page on screen | "Gasha means shield. A Telegram helper for women facing online abuse, in Amharic, Afaan Oromo and English." |
 | 0:30–1:15 | D | Forward `I will post your photos unless you pay 5000 birr on telebirr` to the bot | 🔴 Blackmail + Telebirr flag. "Calm first steps: don't pay, don't delete. No AI chats with the abuser." |
 | 1:15–1:45 | D | Tap **Save to Proof Box**, enter PIN, **Export PDF** | "Only a SHA-256 fingerprint is stored, never the text. The PDF says plainly it is not verified evidence." |
-| 1:45–2:10 | D | Tap **Hide**, type decoy PIN `1111` | Shopping-list screen. "If someone grabs her phone, they see notes." Real PIN brings the menu back. |
+| 1:45–2:10 | D | Tap **🍲 Back to recipes**, type decoy PIN `1111` | Recipe screen, then shopping-list notes. "If someone grabs her phone, they see recipes." Typing the real PIN `4821` brings the menu back. |
 | 2:10–2:30 | D → C | **Ask friends to check in** | Friend phone receives a neutral check-in request. "Friends never see the Proof Box." |
 | 2:30–3:15 | B | Mini App: pick the GPS photo, caption `Home alone, call me 0911 234 567` | 🔴 GPS + phone + "home alone". Clean copy is re-checked. Network tab shows **no image upload**. |
 | 3:15–3:40 | A | In the demo group, a second account posts `send nudes now` | Comment disappears; owner gets a summary with counts only. |

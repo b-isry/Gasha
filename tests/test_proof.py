@@ -109,11 +109,6 @@ def test_wipe_cascades_and_scrubs_file(db_path):
         vault.add_proof(conn, user_id, vault.evidence_from_text(SECRET_TEXT))
         vault.accept_invite(conn, vault.create_invite(conn, user_id, "ZEBRA-FRIEND-LABEL"), 777)
         conn.execute(
-            "INSERT INTO case_shares (id, case_code, user_id, access_code_hash, expires_at, "
-            "created_at) VALUES ('c1', 'CASE-1', ?, 'h', '2099-01-01', '2026-01-01')",
-            (user_id,),
-        )
-        conn.execute(
             "INSERT INTO meta_connections (id, user_id, platform, encrypted_token, created_at) "
             "VALUES ('m1', ?, 'facebook', 'enc', '2026-01-01')",
             (user_id,),
@@ -124,7 +119,7 @@ def test_wipe_cascades_and_scrubs_file(db_path):
     assert r.status_code == 200
 
     with session() as conn:
-        for table in ("users", "proof_items", "friends_circle", "case_shares", "meta_connections"):
+        for table in ("users", "proof_items", "friends_circle", "meta_connections"):
             assert conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0, table
     # secure_delete + checkpoint + VACUUM: the friend label is gone from the raw files.
     assert b"ZEBRA-FRIEND-LABEL" not in _raw_bytes(db_path)

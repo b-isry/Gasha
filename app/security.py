@@ -58,6 +58,15 @@ class Encryptor:
     def encrypt(self, plaintext: str) -> str:
         return self._fernet.encrypt(plaintext.encode("utf-8")).decode()
 
+    def encrypt_bytes(self, data: bytes) -> bytes:
+        return self._fernet.encrypt(data)
+
+    def decrypt_bytes(self, token: bytes) -> bytes | None:
+        try:
+            return self._fernet.decrypt(token)
+        except (InvalidToken, ValueError):
+            return None
+
     def decrypt(self, token: str, ttl: int | None = None) -> str | None:
         try:
             return self._fernet.decrypt(token.encode(), ttl=ttl).decode("utf-8")
@@ -71,7 +80,7 @@ SESSION_TTL = 8 * 3600
 
 
 def make_session_token(responder_id: str, role: str) -> str:
-    """Stateless, encrypted and time-limited researcher/admin session token."""
+    """Stateless, encrypted and time-limited session token (researcher, admin or service)."""
     return encryptor.encrypt(json.dumps({"rid": responder_id, "role": role}))
 
 

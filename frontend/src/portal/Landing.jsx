@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './landingStrings.js';
 import { t } from '../i18n.js';
 import ResearchApply from './ResearchApply.jsx';
+import heroGirl from '../assets/hero-girl.webp';
 
 // Set VITE_BOT_USERNAME at build time (e.g. VITE_BOT_USERNAME=my_bot npm run build).
 const BOT = import.meta.env.VITE_BOT_USERNAME || '';
@@ -103,15 +104,6 @@ function TelegramLink({ className, children, lang }) {
   );
 }
 
-function ShieldLogo() {
-  return (
-    <svg className="lp-logo-mark" viewBox="0 0 32 36" aria-hidden="true">
-      <path d="M16 1 30 6v10.5C30 25.6 23.9 32.4 16 35 8.1 32.4 2 25.6 2 16.5V6Z" fill="#5b2a86" />
-      <path d="M16 8.5 23.5 11v6.2c0 4.9-3.1 8.6-7.5 10.3-4.4-1.7-7.5-5.4-7.5-10.3V11Z" fill="#f2b84b" />
-    </svg>
-  );
-}
-
 // Fade sections in as they scroll into view. Skipped when the user prefers reduced motion.
 function useReveal() {
   useLayoutEffect(() => {
@@ -152,7 +144,6 @@ export default function Landing({ lang, setLang }) {
       <header className="lp-header">
         <div className="lp-wrap lp-header-row">
           <a className="lp-brand" href="#top">
-            <ShieldLogo />
             <span>Gasha ጋሻ</span>
           </a>
           <nav className="lp-nav" aria-label="Main">
@@ -174,7 +165,6 @@ export default function Landing({ lang, setLang }) {
           <div className="lp-hero-copy lp-reveal">
             <p className="lp-eyebrow">{t(lang, 'eyebrow')}</p>
             <h1>{t(lang, 'hero_title')}</h1>
-            <p className="lp-hero-am" lang="am">ጋሻ — ደህንነትሽን እንጠብቃለን</p>
             <p className="lp-hero-sub">{t(lang, 'hero_sub')}</p>
             <div className="lp-cta-row">
               <TelegramLink className="lp-btn primary" lang={lang}>
@@ -187,16 +177,13 @@ export default function Landing({ lang, setLang }) {
             <p className="lp-hero-note">{t(lang, 'hero_note')}</p>
           </div>
 
-          <div className="lp-phone lp-reveal" aria-hidden="true">
-            <p className="lp-phone-title">Gasha</p>
-            <p className="lp-bubble">{t(lang, 'demo_msg')}</p>
-            <div className="lp-result">
-              <p className="lp-result-title">{t(lang, 'demo_risk')}</p>
-              <p className="lp-result-text">{t(lang, 'demo_advice')}</p>
-              <div className="lp-chips">
-                <span className="lp-chip dark">{t(lang, 'demo_save')}</span>
-                <span className="lp-chip">{t(lang, 'demo_call')}</span>
-                <span className="lp-chip">{t(lang, 'demo_friend')}</span>
+          <div className="lp-art lp-reveal" aria-hidden="true">
+            <img className="lp-art-img" src={heroGirl} alt="" width="477" height="557" />
+            <div className="lp-phone">
+              <p className="lp-bubble">{t(lang, 'demo_msg')}</p>
+              <div className="lp-result">
+                <p className="lp-result-title">{t(lang, 'demo_risk')}</p>
+                <p className="lp-result-text">{t(lang, 'demo_advice')}</p>
               </div>
             </div>
           </div>

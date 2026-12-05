@@ -1,5 +1,6 @@
 """Inline keyboards. Callback data: 'm:' menu, 'p:' proof, 'f:' friends, 'w:' wipe,
-'l:' language, 'a:<invite_id>' friend accepts."""
+'l:<code>[:r]' language (':r' = then show the recipe screen), 'r:' recipe screen, 'v:' review queue,
+'a:<invite_id>' friend accepts."""
 
 from telegram import InlineKeyboardButton as B
 from telegram import InlineKeyboardMarkup as M
@@ -33,9 +34,10 @@ def main_menu(lang: str) -> M:
         )
     return M(
         [
+            [B(t(lang, "btn_report"), callback_data="h:start")],
             proof_row,
             [B(t(lang, "btn_friends"), callback_data="m:friends")],
-            [B(t(lang, "btn_review"), callback_data="r:more")],
+            [B(t(lang, "btn_review"), callback_data="v:more")],
             [B(t(lang, "btn_boundary"), callback_data="m:boundary")],
             [B(t(lang, "btn_surveys"), callback_data="s:list")],
             [
@@ -81,7 +83,6 @@ def proof_open(lang: str) -> M:
     return M(
         [
             [B(t(lang, "btn_export"), callback_data="p:export")],
-            [B(t(lang, "btn_share_case"), callback_data="p:share")],
             [
                 B(t(lang, "btn_lock"), callback_data="p:lock"),
                 B(t(lang, "btn_hide"), callback_data="m:hide"),
@@ -108,8 +109,28 @@ def wipe_confirm(lang: str) -> M:
     )
 
 
-def languages() -> M:
-    return M([[B(name, callback_data=f"l:{code}")] for code, name in LANG_NAMES.items()])
+def languages(then_recipe: bool = False) -> M:
+    suffix = ":r" if then_recipe else ""
+    return M([[B(name, callback_data=f"l:{code}{suffix}")] for code, name in LANG_NAMES.items()])
+
+
+def recipe_view(lang: str, index: int) -> M:
+    """Recipe front screen. No way into Gasha from here except her PIN."""
+    return M(
+        [
+            [B(t(lang, "btn_recipe_next"), callback_data=f"r:next:{index}")],
+            [B(t(lang, "btn_recipe_add"), callback_data="r:add")],
+        ]
+    )
+
+
+def recipe_unlocked(lang: str) -> M:
+    return M(
+        [
+            [B(t(lang, "btn_recipe_write"), callback_data="r:write")],
+            [B(t(lang, "btn_recipe_mine"), callback_data="r:mine")],
+        ]
+    )
 
 
 def accept_invite(lang: str, invite_id: str) -> M:
@@ -126,12 +147,3 @@ def post_confirm(lang: str, safer: bool = False, prefix: str = "c") -> M:
         rows.append([B(t(lang, "btn_post_now"), callback_data=f"{prefix}:post")])
     rows.append([B(t(lang, "btn_cancel"), callback_data=f"{prefix}:cancel")])
     return M(rows)
-
-
-def share_case(lang: str) -> M:
-    return M(
-        [
-            [B(t(lang, "btn_share_contact"), callback_data="p:contact")],
-            [B(t(lang, "btn_revoke_shares"), callback_data="p:revoke")],
-        ]
-    )

@@ -1,5 +1,7 @@
 """REST routes. Request bodies are never logged."""
 
+import base64
+import binascii
 import logging
 import uuid
 from typing import Annotated, Literal
@@ -9,7 +11,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, model_validator
 
-from app import cases, link_tools, research, vault
+from app import link_tools, relay, research, services, vault
 from app.ai import provider
 from app.ai.merge import merge
 from app.classifier import classify_message, post_risk
@@ -392,49 +394,188 @@ async def policy_brief():
     )
 
 
-# --- Responder portal (P2): anonymous-first, opt-in reveal -------------------------------
+# --- Support-service dashboard: sign-up, sign-in, anonymous two-way cases ---------------
 
-case_limiter = RateLimiter(10, 300)
+service_apply_limiter = RateLimiter(5, 3600)
+service_action_limiter = RateLimiter(60, 300)
+DOC_TYPES = {"application/pdf", "image/jpeg", "image/png"}
+DOC_MAX_BYTES = 4 * 1024 * 1024
+DOC_MAX_COUNT = 3
 
 
-@router.post("/responder/login")
-async def responder_login(body: LoginBody, request: Request):
+class ServiceDoc(BaseModel):
+    filename: str = Field(min_length=1, max_length=120)
+    mime: str = Field(max_length=40)
+    data_b64: str = Field(min_length=4, max_length=DOC_MAX_BYTES * 4 // 3 + 8)
+
+
+class ServiceApplyBody(BaseModel):
+    org_name: str = Field(min_length=2, max_length=150)
+    email: str = Field(min_length=5, max_length=254, pattern=EMAIL_PATTERN)
+    documents: list[ServiceDoc] = Field(min_length=1, max_length=DOC_MAX_COUNT)
+    website: str = Field(default="", max_length=200)  # honeypot
+
+
+async def notify_admin_new_service(org_id: str) -> None:
+    """Tell the private admin chat. No application details are sent."""
+    if not (settings.bot_token and settings.admin_chat_id):
+        return
+    text = f"New service application {org_id[:8]}. Review: python scripts/review.py services"
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            await client.post(
+                f"https://api.telegram.org/bot{settings.bot_token}/sendMessage",
+                json={"chat_id": settings.admin_chat_id, "text": text},
+            )
+    except httpx.HTTPError:
+        log.warning("admin notification failed")
+
+
+@router.post("/service/apply", status_code=201)
+async def service_apply(body: ServiceApplyBody, request: Request, background: BackgroundTasks):
+    ip = request.client.host if request.client else "?"
+    if not service_apply_limiter.allow("service-apply:" + ip):
+        raise HTTPException(status_code=429, detail="Too many requests. Please try later.")
+    if body.website.strip():
+        return {"ok": True}  # honeypot: look normal, store nothing
+    docs = []
+    for d in body.documents:
+        if d.mime not in DOC_TYPES:
+            raise HTTPException(status_code=422, detail="Documents must be PDF, JPG or PNG.")
+        try:
+            data = base64.b64decode(d.data_b64, validate=True)
+        except (binascii.Error, ValueError):
+            raise HTTPException(status_code=422, detail="A document could not be read.") from None
+        if not data or len(data) > DOC_MAX_BYTES:
+            raise HTTPException(status_code=422, detail="Each document must be 4 MB or less.")
+        docs.append({"filename": d.filename, "mime": d.mime, "data": data})
+    with session() as conn:
+        try:
+            org_id = services.apply(conn, body.org_name, body.email, docs)
+        except services.ServiceError:
+            return {"ok": True}  # never reveal whether an email is already registered
+    background.add_task(notify_admin_new_service, org_id)
+    return {"ok": True}
+
+
+class ServiceLoginBody(BaseModel):
+    email: str = Field(min_length=5, max_length=254)
+    password: str = Field(min_length=8, max_length=128)
+
+
+@router.post("/service/login")
+async def service_login(body: ServiceLoginBody, request: Request):
     if not login_limiter.allow("login:" + (request.client.host if request.client else "?")):
         raise HTTPException(status_code=429, detail="Too many requests. Please try later.")
     with session() as conn:
         try:
-            row = research.authenticate(conn, body.researcher_id.strip(), body.password)
-        except research.AccountLocked as exc:
+            row = services.authenticate(conn, body.email, body.password)
+        except services.AccountLocked as exc:
             raise HTTPException(
                 status_code=423,
                 detail="Locked. Try again later.",
                 headers={"X-Locked-Until": exc.until},
             ) from None
-    if row is None or row["role"] != "responder" or not row["is_verified"]:
-        raise HTTPException(status_code=401, detail="Wrong ID or password.")
-    return {
-        "token": make_session_token(row["id"], row["role"]),
-        "responder_id": row["id"],
-        "organization": row["organization_label"],
-    }
+    if row is None:
+        raise HTTPException(status_code=401, detail="Wrong email or password.")
+    return {"token": make_session_token(row["id"], "service"), "organization": row["name"]}
 
 
-class OpenCaseBody(BaseModel):
-    case_code: str = Field(min_length=6, max_length=20)
-    access_code: str = Field(min_length=6, max_length=20)
+def current_service(request: Request):
+    """Approved service from the Bearer token, else 401."""
+    auth = request.headers.get("Authorization", "")
+    claims = read_session_token(auth[7:] if auth.startswith("Bearer ") else None)
+    if not claims or claims.get("role") != "service":
+        raise HTTPException(status_code=401, detail="unauthorized")
+    with session() as conn:
+        row = services.get_org(conn, claims["rid"])
+    if row is None:
+        raise HTTPException(status_code=401, detail="unauthorized")
+    if not service_action_limiter.allow(f"service:{row['id']}"):
+        raise HTTPException(status_code=429, detail="Too many requests. Please wait a moment.")
+    return row
 
 
-@router.post("/responder/cases/open")
-async def open_case(body: OpenCaseBody, request: Request):
-    me = _current_account(request, "responder")
-    if not case_limiter.allow(f"case:{me['id']}"):
-        raise HTTPException(status_code=429, detail="Too many attempts. Please wait.")
+def _service_error(exc: services.ServiceError) -> HTTPException:
+    if exc.status == 409:
+        return HTTPException(status_code=409, detail="This case is closed.")
+    return HTTPException(status_code=404, detail="Case not found.")
+
+
+@router.get("/service/cases")
+async def service_cases(request: Request, status: Literal["new", "open", "closed"] = "new"):
+    me = current_service(request)
+    with session() as conn:
+        services.purge_expired(conn)
+        return services.list_cases(conn, me["id"], status)
+
+
+@router.get("/service/cases/{code}")
+async def service_case(code: str, request: Request, view: bool = False):
+    me = current_service(request)
     with session() as conn:
         try:
-            return cases.open_case(conn, me["id"], body.case_code, body.access_code)
-        except cases.CaseError as exc:
-            detail = "Case not found or expired." if exc.status == 404 else "Not allowed."
-            raise HTTPException(status_code=exc.status, detail=detail) from None
+            return services.case_detail(conn, me["id"], code, log_view=view)
+        except services.ServiceError as exc:
+            raise _service_error(exc) from None
+
+
+class ServiceReplyBody(BaseModel):
+    text: str = Field(min_length=1, max_length=services.MESSAGE_MAX)
+
+
+@router.post("/service/cases/{code}/reply")
+async def service_reply(code: str, body: ServiceReplyBody, request: Request):
+    me = current_service(request)
+    text = body.text.strip()
+    if not text:
+        raise HTTPException(status_code=422, detail="Write a message first.")
+    with session() as conn:
+        try:
+            target = services.delivery_target(conn, me["id"], code)
+        except services.ServiceError as exc:
+            raise _service_error(exc) from None
+    row = target["row"]
+    delivered = row["is_demo"] or await relay.send_reply(
+        target["chat_id"], target["language"], row["case_code"], text
+    )
+    with session() as conn:
+        services.add_service_reply(conn, me["id"], row, text, bool(delivered))
+    return {"delivered": bool(delivered)}
+
+
+@router.post("/service/cases/{code}/offer-contact")
+async def service_offer_contact(code: str, request: Request):
+    me = current_service(request)
+    with session() as conn:
+        try:
+            target = services.delivery_target(conn, me["id"], code)
+        except services.ServiceError as exc:
+            raise _service_error(exc) from None
+    row = target["row"]
+    delivered = row["is_demo"] or await relay.send_contact_offer(
+        target["chat_id"], target["language"], row["case_code"]
+    )
+    with session() as conn:
+        services.record_contact_offer(conn, me["id"], row, bool(delivered))
+    return {"delivered": bool(delivered)}
+
+
+@router.post("/service/cases/{code}/close")
+async def service_close(code: str, request: Request):
+    me = current_service(request)
+    with session() as conn:
+        try:
+            target = services.delivery_target(conn, me["id"], code)
+        except services.ServiceError as exc:
+            raise _service_error(exc) from None
+    row = target["row"]
+    delivered = row["is_demo"] or await relay.send_closed(
+        target["chat_id"], target["language"], row["case_code"]
+    )
+    with session() as conn:
+        services.close_by_service(conn, me["id"], row, bool(delivered))
+    return {"delivered": bool(delivered)}
 
 
 # --- Meta OAuth callback (P2) ------------------------------------------------------------

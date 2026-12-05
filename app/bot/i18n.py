@@ -14,7 +14,7 @@ EN = {
     "btn_proof": "🗂 Proof Box",
     "btn_friends": "👭 Friends Circle",
     "btn_boundary": "🛡 Boundary notice",
-    "btn_hide": "🙈 Hide",
+    "btn_hide": "🍲 Back to recipes",
     "btn_wipe": "🗑 Delete everything",
     "btn_help": "☎️ Help",
     "btn_lang": "🌐 Language",
@@ -88,12 +88,11 @@ EN = {
     "boundary_off": "Boundary notice is OFF.",
     "boundary_hint": "If you want, copy and send this once:",
     "boundary_text": "I am not continuing this conversation. Please stop contacting me.",
-    "notes_screen": "📒 Notes\n\nNo notes yet.",
     "decoy_screen": "📒 Notes\n\n• Buy teff and onions\n• Call auntie on Sunday\n"
     "• Pay the electricity bill",
     "note_saved": "✓ Note saved.",
-    "wipe_confirm": "This permanently deletes your Proof Box, Friends Circle and settings. "
-    "It cannot be undone.",
+    "wipe_confirm": "This permanently deletes your Proof Box, Friends Circle, support-service "
+    "cases and settings. It cannot be undone.",
     "btn_wipe_yes": "Yes, delete everything",
     "btn_cancel": "Cancel",
     "wiped": "Done. Everything is deleted. You can also clear this chat: tap ⋮ → Clear history.",
@@ -107,7 +106,7 @@ AM = {
     "btn_proof": "🗂 የማስረጃ ሳጥን",
     "btn_friends": "👭 የጓደኞች ክበብ",
     "btn_boundary": "🛡 የድንበር ማሳሰቢያ",
-    "btn_hide": "🙈 ደብቂ",
+    "btn_hide": "🍲 ወደ የምግብ አዘገጃጀቶች ተመለሺ",
     "btn_wipe": "🗑 ሁሉንም አጥፊ",
     "btn_help": "☎️ እርዳታ",
     "btn_lang": "🌐 ቋንቋ",
@@ -171,10 +170,10 @@ AM = {
     "boundary_off": "የድንበር ማሳሰቢያ ጠፍቷል።",
     "boundary_hint": "ከፈለግሽ ይህን ገልብጠሽ አንድ ጊዜ ላኪ፦",
     "boundary_text": "ይህን ውይይት አልቀጥልም። እባክዎ እኔን ማግኘት ያቁሙ።",
-    "notes_screen": "📒 ማስታወሻ\n\nገና ምንም ማስታወሻ የለም።",
     "decoy_screen": "📒 ማስታወሻ\n\n• ጤፍ እና ሽንኩርት መግዛት\n• እሁድ ለአክስቴ መደወል\n• የመብራት ክፍያ መክፈል",
     "note_saved": "✓ ማስታወሻ ተቀምጧል።",
-    "wipe_confirm": "ይህ የማስረጃ ሳጥንሽን፣ የጓደኞች ክበብሽን እና ቅንብሮችሽን እስከመጨረሻው ያጠፋል። መመለስ አይቻልም።",
+    "wipe_confirm": "ይህ የማስረጃ ሳጥንሽን፣ የጓደኞች ክበብሽን፣ ከድጋፍ ሰጪ ተቋማት ጋር ያሉ ጉዳዮችሽን እና ቅንብሮችሽን "
+    "እስከመጨረሻው ያጠፋል። መመለስ አይቻልም።",
     "btn_wipe_yes": "አዎ፣ ሁሉንም አጥፊ",
     "btn_cancel": "ተይው",
     "wiped": "ተጠናቋል። ሁሉም ጠፍቷል። ይህንንም ውይይት ማጽዳት ትችያለሽ፦ ⋮ → Clear history።",
@@ -189,7 +188,7 @@ OM = {
     "btn_proof": "🗂 Sanduuqa Ragaa",
     "btn_friends": "👭 Marsaa Hiriyootaa",
     "btn_boundary": "🛡 Beeksisa Daangaa",
-    "btn_hide": "🙈 Dhoksi",
+    "btn_hide": "🍲 Gara qophii nyaataatti deebi'i",
     "btn_wipe": "🗑 Hunda haqi",
     "btn_help": "☎️ Gargaarsa",
     "btn_lang": "🌐 Afaan",
@@ -263,11 +262,11 @@ OM = {
     "boundary_off": "Beeksisni Daangaa cufameera.",
     "boundary_hint": "Yoo barbaadde, kana garagalchii yeroo tokko ergi:",
     "boundary_text": "Haasaa kana hin itti fufu. Maaloo na quunnamuu dhiisi.",
-    "notes_screen": "📒 Yaadannoo\n\nAmma yaadannoon hin jiru.",
     "decoy_screen": "📒 Yaadannoo\n\n• Xaafii fi qullubbii bituu\n• Dilbata adaadaa bilbiluu\n"
     "• Kaffaltii ibsaa kaffaluu",
     "note_saved": "✓ Yaadannoon kuufameera.",
-    "wipe_confirm": "Kun Sanduuqa Ragaa, Marsaa Hiriyootaa fi qindaa'ina kee bara baraan haqa. "
+    "wipe_confirm": "Kun Sanduuqa Ragaa, Marsaa Hiriyootaa, dhimmoota tajaajila deeggarsaa fi "
+    "qindaa'ina kee bara baraan haqa. "
     "Deebisuun hin danda'amu.",
     "btn_wipe_yes": "Eeyyee, hunda haqi",
     "btn_cancel": "Dhiisi",
@@ -453,17 +452,6 @@ OM.update(
 # --- P2: case sharing with a helper & Meta (Facebook Pages) -------------------------------
 EN.update(
     {
-        "btn_share_case": "🤝 Share with a helper",
-        "share_created": "🤝 Give these to a helper you trust (for example EWLA):\n"
-        "Case code: {case_code}\nAccess code: {access_code}\nValid until: {expires}\n\n"
-        "They will see dates, categories and fingerprints only. Not your name, not your "
-        "Telegram. Share your contact only if you want to.",
-        "btn_share_contact": "📇 Share my contact",
-        "btn_revoke_shares": "⛔ Stop all sharing",
-        "ask_contact": "Type how the helper can reach you (phone or @username). I'll delete "
-        "your message.",
-        "contact_shared": "✅ Contact added to {n} active share(s).",
-        "shares_revoked": "⛔ Sharing stopped ({n}).",
         "meta_off": "Facebook connection is not set up on this server.",
         "meta_need_account": "First create a Proof Box or Friends Circle, then use /meta.",
         "meta_connect_intro": "Connect a Facebook Page you manage. You log in on Facebook; "
@@ -484,15 +472,6 @@ EN.update(
 )
 AM.update(
     {
-        "btn_share_case": "🤝 ለረዳት አጋሪ",
-        "share_created": "🤝 እነዚህን ለምታምኚው ረዳት (ለምሳሌ EWLA) ስጪ፦\nየጉዳይ ኮድ፦ {case_code}\n"
-        "የመግቢያ ኮድ፦ {access_code}\nእስከ፦ {expires}\n\nየሚያዩት ቀን፣ አይነት እና አሻራ ብቻ ነው። "
-        "ስምሽን ወይም ቴሌግራምሽን አያዩም። አድራሻሽን ማጋራት የምትችዪው ከፈለግሽ ብቻ ነው።",
-        "btn_share_contact": "📇 አድራሻዬን አጋሪ",
-        "btn_revoke_shares": "⛔ ሁሉንም ማጋራት አቁሚ",
-        "ask_contact": "ረዳቱ እንዴት ሊያገኝሽ እንደሚችል ጻፊ (ስልክ ወይም @username)። መልዕክትሽን አጠፋዋለሁ።",
-        "contact_shared": "✅ አድራሻ ወደ {n} ንቁ ማጋራት ተጨምሯል።",
-        "shares_revoked": "⛔ ማጋራት ቆሟል ({n})።",
         "meta_off": "የፌስቡክ ግንኙነት በዚህ አገልጋይ ላይ አልተዘጋጀም።",
         "meta_need_account": "መጀመሪያ የማስረጃ ሳጥን ወይም የጓደኞች ክበብ ፍጠሪ፣ ከዚያ /meta ተጠቀሚ።",
         "meta_connect_intro": "የምታስተዳድሪውን የፌስቡክ ገጽ አገናኚ። የምትገቢው በፌስቡክ ላይ ነው፤ ጋሻ የይለፍ ቃልሽን "
@@ -511,17 +490,6 @@ AM.update(
 )
 OM.update(
     {
-        "btn_share_case": "🤝 Gargaaraaf qoodi",
-        "share_created": "🤝 Kana gargaaraa amantuuf (fkn. EWLA) kenni:\nKoodii dhimmaa: "
-        "{case_code}\nKoodii seensaa: {access_code}\nHanga: {expires}\n\nGuyyaa, gosa fi "
-        "mallattoo qofa argu. Maqaa kee ykn Telegram kee hin argan. Quunnamtii kee yoo "
-        "barbaadde qofa qoodi.",
-        "btn_share_contact": "📇 Quunnamtii koo qoodi",
-        "btn_revoke_shares": "⛔ Qooduu hunda dhaabi",
-        "ask_contact": "Gargaaraan akkamitti si quunnamuu akka danda'u barreessi (bilbila ykn "
-        "@username). Ergaa kee nan haqa.",
-        "contact_shared": "✅ Quunnamtiin qoodinsa hojii irra jiru {n}tti dabalameera.",
-        "shares_revoked": "⛔ Qoodinsi dhaabbateera ({n}).",
         "meta_off": "Walqunnamtiin Facebook sarvara kana irratti hin qophoofne.",
         "meta_need_account": "Dura Sanduuqa Ragaa ykn Marsaa Hiriyootaa uumi, achiis /meta "
         "fayyadami.",
@@ -540,6 +508,73 @@ OM.update(
         "walqabsiisi.",
         "meta_disconnected": "Addaan citeera. Gashan tookeenii Facebook haqeera. Appicha "
         "qindaa'ina Facebook keessaas haquu dandeessa.",
+    }
+)
+
+# --- Recipe front screen & double-PIN unlock ------------------------------------------------
+# Shown before any language is known, so it carries all three languages at once.
+CHOOSE_LANG_FIRST = "🌐 Choose a language · ቋንቋ ምረጪ · Afaan filadhu"
+
+EN.update(
+    {
+        "recipe_ingredients": "Ingredients",
+        "recipe_steps": "Steps",
+        "recipe_add_prompt": "Do you want to add a new recipe?",
+        "btn_recipe_next": "🍲 Another recipe",
+        "btn_recipe_add": "➕ Add new recipe",
+        "rpin_new": "To add a recipe, choose a 4–8 digit PIN and send it. I'll delete your "
+        "message right away.",
+        "rpin_first": "To add a recipe, send your PIN. I'll delete your message right away.",
+        "rpin_confirm": "Send the same PIN again to confirm.",
+        "rpin_mismatch": "The two PINs didn't match. No problem, let's start again: send your PIN.",
+        "unlocked": "✅ Unlocked. You can write your recipe, or use the menu below. It locks "
+        "itself after 5 minutes.",
+        "btn_recipe_write": "✍️ Write a recipe",
+        "btn_recipe_mine": "📖 My recipes",
+        "recipe_send": "Send your recipe. Put the name of the dish on the first line.",
+        "recipe_saved": "✓ Recipe saved.",
+        "recipes_none": "No recipes yet.",
+    }
+)
+AM.update(
+    {
+        "recipe_ingredients": "ግብዓቶች",
+        "recipe_steps": "አዘገጃጀት",
+        "recipe_add_prompt": "አዲስ የምግብ አዘገጃጀት ማከል ትፈልጊያለሽ?",
+        "btn_recipe_next": "🍲 ሌላ የምግብ አዘገጃጀት",
+        "btn_recipe_add": "➕ አዲስ አዘገጃጀት አክዪ",
+        "rpin_new": "አዘገጃጀት ለማከል ከ4–8 አሃዝ ፒን መርጠሽ ላኪ። መልዕክትሽን ወዲያው አጠፋዋለሁ።",
+        "rpin_first": "አዘገጃጀት ለማከል ፒንሽን ላኪ። መልዕክትሽን ወዲያው አጠፋዋለሁ።",
+        "rpin_confirm": "ለማረጋገጥ ያንኑ ፒን እንደገና ላኪ።",
+        "rpin_mismatch": "ሁለቱ ፒኖች አልተመሳሰሉም። ችግር የለም፤ እንደገና እንጀምር፦ ፒንሽን ላኪ።",
+        "unlocked": "✅ ተከፍቷል። አዘገጃጀትሽን መጻፍ ወይም ከታች ያለውን ዝርዝር መጠቀም ትችያለሽ። ከ5 ደቂቃ በኋላ ራሱ ይቆለፋል።",
+        "btn_recipe_write": "✍️ አዘገጃጀት ጻፊ",
+        "btn_recipe_mine": "📖 የእኔ አዘገጃጀቶች",
+        "recipe_send": "አዘገጃጀትሽን ላኪ። የምግቡን ስም በመጀመሪያው መስመር ጻፊ።",
+        "recipe_saved": "✓ አዘገጃጀቱ ተቀምጧል።",
+        "recipes_none": "ገና ምንም አዘገጃጀት የለም።",
+    }
+)
+OM.update(
+    {
+        "recipe_ingredients": "Wantoota barbaachisan",
+        "recipe_steps": "Akkaataa qophii",
+        "recipe_add_prompt": "Qophii nyaataa haaraa dabaluu barbaaddaa?",
+        "btn_recipe_next": "🍲 Qophii nyaataa biraa",
+        "btn_recipe_add": "➕ Qophii haaraa dabali",
+        "rpin_new": "Qophii dabaluuf, PIN lakkoofsa 4–8 filadhuu ergi. Ergaa kee battalumatti "
+        "nan haqa.",
+        "rpin_first": "Qophii dabaluuf PIN kee ergi. Ergaa kee battalumatti nan haqa.",
+        "rpin_confirm": "Mirkaneessuuf PIN sana irra deebi'ii ergi.",
+        "rpin_mismatch": "PIN lamaan wal hin simne. Rakkoo hin qabu; irra deebi'ii jalqabna: "
+        "PIN kee ergi.",
+        "unlocked": "✅ Baneera. Qophii kee barreessuu ykn baafata armaan gadii fayyadamuu "
+        "dandeessa. Daqiiqaa 5 booda ofumaan cufama.",
+        "btn_recipe_write": "✍️ Qophii barreessi",
+        "btn_recipe_mine": "📖 Qophiiwwan koo",
+        "recipe_send": "Qophii kee ergi. Maqaa nyaataa sarara jalqabaa irratti barreessi.",
+        "recipe_saved": "✓ Qophiin kuufameera.",
+        "recipes_none": "Ammaaf qophiin hin jiru.",
     }
 )
 
@@ -880,5 +915,139 @@ OM.update(
         "isaanii ti malee kan kee miti. Eenyuufuu deebisuun si hin barbaachisu.",
         "digest_calm": "Yaadota dubbisuun si hin barbaachisu. Yoo si barbaachise boqodhu.",
         "summary_place": "🛡 “{title}”: haqame {removed}, eeggata {queued}, hafe {kept}.",
+    }
+)
+
+# --- Support-service cases (two-way, anonymous) -----------------------------------------
+EN.update(
+    {
+        "btn_report": "📨 Contact a support service",
+        "rep_intro": "You can send a report to a verified support service: a shelter, child "
+        "protection office or legal aid. They will see a case code only, never your name, "
+        "number or username. You can write back and forth here. Messages are kept encrypted "
+        "and deleted {days} days after the case closes.\n\nWho is this about?",
+        "btn_rep_me": "About me",
+        "btn_rep_child": "About a child",
+        "rep_choose_org": "Choose a service:",
+        "rep_no_orgs": "No support service is available here right now.",
+        "rep_write": "Write what you want {org} to know, in one message. You don't need to "
+        "give your name or number.",
+        "rep_with_fingerprint": "The fingerprint of the message you checked will be attached. "
+        "The message itself is not sent.",
+        "rep_too_short": "Please write a little more.",
+        "rep_sent": "Sent. Your case code is {code}. Replies will appear here. You can close "
+        "the case at any time.",
+        "case_reply_in": "Reply on case {code}:\n\n{text}",
+        "btn_case_reply": "↩️ Reply",
+        "btn_case_close": "Close case",
+        "case_write": "Write your message for case {code}.",
+        "case_msg_sent": "Sent to the service.",
+        "case_text_only": "Only text can be sent to the service. Photos are never shared.",
+        "case_close_confirm": "Close case {code}? The service will not be able to reply after "
+        "this.",
+        "btn_case_close_yes": "Yes, close it",
+        "case_closed_by_you": "Case {code} is closed. You can start a new report from the menu "
+        "any time.",
+        "case_closed_by_service": "The service has closed case {code}. Thank you for reaching "
+        "out. You can start a new report from the menu any time.",
+        "case_closed_already": "Case {code} is closed.",
+        "case_missing": "This case is no longer available.",
+        "contact_offer": "The service on case {code} offers to contact you directly. This is "
+        "only your choice. If you want, share how they can reach you. If not, say no.",
+        "btn_contact_yes": "Share how to reach me",
+        "btn_contact_no": "No, thanks",
+        "contact_ask": "Type how they can reach you (phone or @username). I'll delete your "
+        "message after sending it.",
+        "contact_sent": "Shared with the service on case {code}.",
+        "contact_declined": "OK. Nothing was shared.",
+        "cases_none": "You have no open cases.",
+        "case_line": "Case {code} with {org}",
+    }
+)
+AM.update(
+    {
+        "btn_report": "📨 የድጋፍ ሰጪ ተቋም አግኚ",
+        "rep_intro": "ለተረጋገጠ የድጋፍ ሰጪ ተቋም (መጠለያ፣ የሕፃናት ጥበቃ ቢሮ ወይም የሕግ ድጋፍ) ሪፖርት መላክ "
+        "ትችያለሽ። የሚያዩት የጉዳይ ኮድ ብቻ ነው፤ ስምሽን፣ ቁጥርሽን ወይም username-ሽን በፍጹም አያዩም። እዚህ "
+        "መልዕክት መለዋወጥ ትችያለሽ። መልዕክቶች ተመስጥረው ይቀመጣሉ፤ ጉዳዩ ከተዘጋ ከ{days} ቀናት በኋላ "
+        "ይጠፋሉ።\n\nይህ ስለማን ነው?",
+        "btn_rep_me": "ስለ እኔ",
+        "btn_rep_child": "ስለ ሕፃን",
+        "rep_choose_org": "ተቋም ምረጪ፦",
+        "rep_no_orgs": "አሁን እዚህ የሚገኝ የድጋፍ ሰጪ ተቋም የለም።",
+        "rep_write": "{org} እንዲያውቀው የምትፈልጊውን በአንድ መልዕክት ጻፊ። ስምሽን ወይም ቁጥርሽን መስጠት አያስፈልግሽም።",
+        "rep_with_fingerprint": "የፈተሽሽው መልዕክት አሻራ ይያያዛል። መልዕክቱ ራሱ አይላክም።",
+        "rep_too_short": "እባክሽ ትንሽ ተጨማሪ ጻፊ።",
+        "rep_sent": "ተልኳል። የጉዳይ ኮድሽ {code} ነው። መልሶች እዚህ ይመጣሉ። ጉዳዩን በማንኛውም ጊዜ መዝጋት ትችያለሽ።",
+        "case_reply_in": "በጉዳይ {code} ላይ የመጣ መልስ፦\n\n{text}",
+        "btn_case_reply": "↩️ መልሺ",
+        "btn_case_close": "ጉዳዩን ዝጊ",
+        "case_write": "ለጉዳይ {code} መልዕክትሽን ጻፊ።",
+        "case_msg_sent": "ለተቋሙ ተልኳል።",
+        "case_text_only": "ለተቋሙ መላክ የሚቻለው ጽሑፍ ብቻ ነው። ፎቶዎች በፍጹም አይጋሩም።",
+        "case_close_confirm": "ጉዳይ {code} ይዘጋ? ከዚህ በኋላ ተቋሙ መመለስ አይችልም።",
+        "btn_case_close_yes": "አዎ፣ ዝጊው",
+        "case_closed_by_you": "ጉዳይ {code} ተዘግቷል። በማንኛውም ጊዜ ከዝርዝሩ አዲስ ሪፖርት መጀመር ትችያለሽ።",
+        "case_closed_by_service": "ተቋሙ ጉዳይ {code}ን ዘግቶታል። ስላገኘሽን እናመሰግናለን። በማንኛውም ጊዜ "
+        "ከዝርዝሩ አዲስ ሪፖርት መጀመር ትችያለሽ።",
+        "case_closed_already": "ጉዳይ {code} ተዘግቷል።",
+        "case_missing": "ይህ ጉዳይ ከአሁን በኋላ አይገኝም።",
+        "contact_offer": "በጉዳይ {code} ላይ ያለው ተቋም በቀጥታ ሊያገኝሽ ይፈልጋል። ይህ ሙሉ በሙሉ ያንቺ "
+        "ምርጫ ነው። ከፈለግሽ እንዴት ሊያገኙሽ እንደሚችሉ አጋሪ። ካልፈለግሽ አይ በዪ።",
+        "btn_contact_yes": "እንዴት እንደሚያገኙኝ አጋሪ",
+        "btn_contact_no": "አይ፣ አመሰግናለሁ",
+        "contact_ask": "እንዴት ሊያገኙሽ እንደሚችሉ ጻፊ (ስልክ ወይም @username)። ከላኩት በኋላ መልዕክትሽን አጠፋዋለሁ።",
+        "contact_sent": "በጉዳይ {code} ላይ ላለው ተቋም ተጋርቷል።",
+        "contact_declined": "እሺ። ምንም አልተጋራም።",
+        "cases_none": "ክፍት ጉዳይ የለሽም።",
+        "case_line": "ጉዳይ {code} ከ{org} ጋር",
+    }
+)
+OM.update(
+    {
+        "btn_report": "📨 Tajaajila deeggarsaa quunnami",
+        "rep_intro": "Tajaajila deeggarsaa mirkanaa'eef (bakka itti baqatan, waajjira eegumsa "
+        "daa'immanii ykn gargaarsa seeraa) gabaasa erguu dandeessa. Koodii dhimmaa qofa argu; "
+        "maqaa, lakkoofsa ykn username kee gonkumaa hin argan. Asitti ergaa walii erguu "
+        "dandeessa. Ergaaleen iccitiin kuufamu; dhimmi erga cufamee guyyaa {days} booda "
+        "haqamu.\n\nKun waa'ee eenyuuti?",
+        "btn_rep_me": "Waa'ee koo",
+        "btn_rep_child": "Waa'ee daa'imaa",
+        "rep_choose_org": "Tajaajila filadhu:",
+        "rep_no_orgs": "Amma asitti tajaajilli deeggarsaa hin jiru.",
+        "rep_write": "Wanta {org} akka beeku barbaaddu ergaa tokkoon barreessi. Maqaa ykn "
+        "lakkoofsa kee kennuun si hin barbaachisu.",
+        "rep_with_fingerprint": "Mallattoon ergaa ati sakatta'de ni walqabata. Ergaan mataan "
+        "isaa hin ergamu.",
+        "rep_too_short": "Maaloo xiqqoo dabalii barreessi.",
+        "rep_sent": "Ergameera. Koodiin dhimma keetii {code} dha. Deebiin asitti mul'ata. "
+        "Yeroo kamiyyuu dhimma cufuu dandeessa.",
+        "case_reply_in": "Deebii dhimma {code} irratti:\n\n{text}",
+        "btn_case_reply": "↩️ Deebisi",
+        "btn_case_close": "Dhimma cufi",
+        "case_write": "Dhimma {code}f ergaa kee barreessi.",
+        "case_msg_sent": "Tajaajilaaf ergameera.",
+        "case_text_only": "Tajaajilaaf barreeffama qofatu ergama. Suuraaleen gonkumaa hin "
+        "qoodaman.",
+        "case_close_confirm": "Dhimmi {code} haa cufamu? Kana booda tajaajilli deebisuu hin "
+        "danda'u.",
+        "btn_case_close_yes": "Eeyyee, cufi",
+        "case_closed_by_you": "Dhimmi {code} cufameera. Yeroo kamiyyuu baafata irraa gabaasa "
+        "haaraa jalqabuu dandeessa.",
+        "case_closed_by_service": "Tajaajilli dhimma {code} cufeera. Nu quunnamuu keetiif "
+        "galatoomi. Yeroo kamiyyuu baafata irraa gabaasa haaraa jalqabuu dandeessa.",
+        "case_closed_already": "Dhimmi {code} cufameera.",
+        "case_missing": "Dhimmi kun kana booda hin argamu.",
+        "contact_offer": "Tajaajilli dhimma {code} irratti kallattiin si quunnamuu barbaada. "
+        "Kun filannoo kee qofa. Yoo barbaadde, akkamitti si quunnamuu akka danda'an qoodi. "
+        "Yoo hin barbaanne, lakki jedhi.",
+        "btn_contact_yes": "Akkaataa na quunnaman qoodi",
+        "btn_contact_no": "Lakki, galatoomi",
+        "contact_ask": "Akkamitti si quunnamuu akka danda'an barreessi (bilbila ykn "
+        "@username). Erga ergee booda ergaa kee nan haqa.",
+        "contact_sent": "Tajaajila dhimma {code} irra jiruuf qoodameera.",
+        "contact_declined": "Tole. Homtuu hin qoodamne.",
+        "cases_none": "Dhimma banaa hin qabdu.",
+        "case_line": "Dhimma {code} {org} waliin",
     }
 )
