@@ -13,6 +13,7 @@ def main_menu(lang: str) -> M:
             [B(t(lang, "btn_proof"), callback_data="m:proof")],
             [B(t(lang, "btn_friends"), callback_data="m:friends")],
             [B(t(lang, "btn_boundary"), callback_data="m:boundary")],
+            [B(t(lang, "btn_surveys"), callback_data="s:list")],
             [
                 B(t(lang, "btn_help"), callback_data="m:help"),
                 B(t(lang, "btn_lang"), callback_data="m:lang"),

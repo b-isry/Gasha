@@ -58,14 +58,31 @@ class Encryptor:
     def encrypt(self, plaintext: str) -> str:
         return self._fernet.encrypt(plaintext.encode("utf-8")).decode()
 
-    def decrypt(self, token: str) -> str | None:
+    def decrypt(self, token: str, ttl: int | None = None) -> str | None:
         try:
-            return self._fernet.decrypt(token.encode()).decode("utf-8")
-        except InvalidToken:
+            return self._fernet.decrypt(token.encode(), ttl=ttl).decode("utf-8")
+        except (InvalidToken, ValueError):
             return None
 
 
 encryptor = Encryptor(settings.fernet_key)
+
+SESSION_TTL = 8 * 3600
+
+
+def make_session_token(responder_id: str, role: str) -> str:
+    """Stateless, encrypted and time-limited researcher/admin session token."""
+    return encryptor.encrypt(json.dumps({"rid": responder_id, "role": role}))
+
+
+def read_session_token(token: str | None) -> dict | None:
+    if not token:
+        return None
+    raw = encryptor.decrypt(token, ttl=SESSION_TTL)
+    try:
+        return json.loads(raw) if raw else None
+    except ValueError:
+        return None
 
 
 class RateLimiter:

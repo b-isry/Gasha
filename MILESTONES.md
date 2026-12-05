@@ -49,10 +49,12 @@ Status: done, 2026-12-05, build passes; end-to-end submit+approve not yet run (b
 Status: done, 2026-12-05, code + lint only, live group demo still to run; removes level>=2 or red-flag comments; static group notice max 1/10 min; owner DM summary (counts only) max 1/5 min; channel link and counters in RAM (lost on restart); posts only after she taps Post now.
 
 ## Milestone 7 (P1): Researcher Hub & Pull-Only Surveys
-- [ ] `ResearcherHub.jsx` and endpoints: researcher login, create survey (`pending_review`), admin approve/reject via `review.py`.
-- [ ] Bot "Optional surveys" menu with Start / Skip / Don't ask again; anonymous answers with date-only timestamp.
-- [ ] Owner-only results, locked below the response threshold.
+- [x] `ResearcherHub.jsx` and endpoints: researcher login, create survey (`pending_review`), admin approve/reject via `review.py`.
+- [x] Bot "Optional surveys" menu with Start / Skip / Don't ask again; anonymous answers with date-only timestamp.
+- [x] Owner-only results, locked below the response threshold.
 - **Done when:** tests confirm `403` for a non-owner researcher, locked results below 5 responses, and no user ID in `research_responses`.
+
+Status: done, 2026-12-05, 3 tests pass + build; results are per-question aggregates only; bot calls research.py in-process (no HTTP public/responses endpoints); surveys paused 30 min after a red check; opt-outs in RAM; login = responder id, no forced password change (schema has no flag); hub English-only.
 
 ## Milestone 8 (P1/P2): Policy PDF, Responder Portal, Meta OAuth
 - [ ] `GET /api/v1/policy/brief.pdf` (legal lead verifies the references).

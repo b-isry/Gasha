@@ -24,7 +24,7 @@ from telegram.ext import (
 
 from app import vault
 from app.bot import keyboards as kb
-from app.bot import shield
+from app.bot import shield, surveys
 from app.bot.i18n import BADGE_EMOJI, LANGS, t
 from app.classifier import classify_message
 from app.db import session, wipe_user
@@ -146,7 +146,7 @@ async def _disguised(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 
 async def hide(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     ud, lang = context.user_data, _lang(update, context)
-    for key in ("pending", "unlocked_until", "await"):
+    for key in ("pending", "unlocked_until", "await", "survey_run", "post_draft"):
         ud.pop(key, None)
     ud["disguised"] = True
     if update.callback_query:
@@ -197,10 +197,15 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if state == "post_draft":
         await shield.on_post_draft(update, context)
         return
+    if state == "survey_text":
+        await surveys.on_text_answer(update, context)
+        return
     if state:
         await _on_state(state, update, context, text)
         return
     result = classify_message(text)
+    if result["badge"] == "red":
+        ud["last_threat_at"] = time.time()  # pauses the optional-surveys menu
     ud["pending"] = vault.evidence_from_text(text)  # hash + codes only, no text
     await update.message.reply_text(
         format_result(lang, result, ud.get("boundary", False)), reply_markup=kb.result_kb(lang)
@@ -489,6 +494,7 @@ def build_application(token: str) -> Application:
     app.add_handler(CommandHandler("summary", shield.summary_cmd, filters=PRIVATE))
     app.add_handler(ChatMemberHandler(shield.on_my_chat_member, ChatMemberHandler.MY_CHAT_MEMBER))
     app.add_handler(CallbackQueryHandler(shield.on_post_callback, pattern=r"^c:"))
+    app.add_handler(CallbackQueryHandler(surveys.on_callback, pattern=r"^s:"))
     app.add_handler(CallbackQueryHandler(on_callback))
     app.add_handler(MessageHandler(PRIVATE & filters.TEXT & ~filters.COMMAND, on_text))
     app.add_handler(MessageHandler(PRIVATE & (filters.PHOTO | filters.Document.IMAGE), on_image))

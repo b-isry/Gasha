@@ -388,3 +388,64 @@ OM.update(
         "flag_telebirr_extortion": "Gaaffii maallaqaa (Telebirr)",
     }
 )
+
+# --- M7: optional surveys (pull-only) ---------------------------------------------------
+EN.update(
+    {
+        "btn_surveys": "📋 Optional surveys",
+        "survey_offer": "📋 {title}\nAsked by: {org}\nWhy: {purpose}\nAbout {minutes} min, "
+        "{n} question(s). Every question can be skipped. Answers are anonymous: no name, "
+        "no Telegram ID.",
+        "btn_s_start": "▶️ Start",
+        "btn_s_skip": "Skip",
+        "btn_s_never": "Don't ask again",
+        "btn_s_skip_q": "Skip question",
+        "btn_s_stop": "Stop",
+        "survey_q": "Question {i} of {n}",
+        "survey_type_answer": "Type a short answer, or tap Skip question.",
+        "survey_thanks": "Thank you. Your answers were saved anonymously.",
+        "survey_stopped": "Stopped. Nothing from this survey was saved.",
+        "survey_never_ok": "OK, I won't show that survey again.",
+        "surveys_none": "No optional surveys right now.",
+        "surveys_paused": "Surveys are paused for now. Please take care of yourself first.",
+    }
+)
+AM.update(
+    {
+        "btn_surveys": "📋 አማራጭ ዳሰሳዎች",
+        "survey_offer": "📋 {title}\nየሚጠይቀው፦ {org}\nለምን፦ {purpose}\nበግምት {minutes} ደቂቃ፣ "
+        "{n} ጥያቄ። እያንዳንዱን ጥያቄ መዝለል ትችያለሽ። መልሶች ስም-አልባ ናቸው፦ ስም የለም፣ የቴሌግራም መለያ የለም።",
+        "btn_s_start": "▶️ ጀምሪ",
+        "btn_s_skip": "ዝለዪ",
+        "btn_s_never": "ዳግም አትጠይቀኝ",
+        "btn_s_skip_q": "ጥያቄውን ዝለዪ",
+        "btn_s_stop": "አቁሚ",
+        "survey_q": "ጥያቄ {i} ከ{n}",
+        "survey_type_answer": "አጭር መልስ ጻፊ፣ ወይም ጥያቄውን ዝለዪ ተጫኚ።",
+        "survey_thanks": "እናመሰግናለን። መልሶችሽ ያለ ስም ተቀምጠዋል።",
+        "survey_stopped": "ቆሟል። ከዚህ ዳሰሳ ምንም አልተቀመጠም።",
+        "survey_never_ok": "እሺ፣ ያንን ዳሰሳ ዳግም አላሳይሽም።",
+        "surveys_none": "አሁን ምንም አማራጭ ዳሰሳ የለም።",
+        "surveys_paused": "ዳሰሳዎች ለጊዜው ቆመዋል። እባክሽ መጀመሪያ ራስሽን ተንከባከቢ።",
+    }
+)
+OM.update(
+    {
+        "btn_surveys": "📋 Qorannoowwan filannoo",
+        "survey_offer": "📋 {title}\nKan gaafatu: {org}\nMaaliif: {purpose}\nGara daqiiqaa "
+        "{minutes}, gaaffii {n}. Gaaffii hunda darbuu dandeessa. Deebiin maqaa malee dha: maqaan "
+        "hin jiru, ID Telegram hin jiru.",
+        "btn_s_start": "▶️ Jalqabi",
+        "btn_s_skip": "Darbi",
+        "btn_s_never": "Lammata hin gaafatin",
+        "btn_s_skip_q": "Gaaffii darbi",
+        "btn_s_stop": "Dhaabi",
+        "survey_q": "Gaaffii {i} keessaa {n}",
+        "survey_type_answer": "Deebii gabaabaa barreessi, ykn Gaaffii darbi tuqi.",
+        "survey_thanks": "Galatoomi. Deebiin kee maqaa malee kuufameera.",
+        "survey_stopped": "Dhaabbateera. Qorannoo kana irraa homtuu hin kuufamne.",
+        "survey_never_ok": "Tole, qorannoo sana lammata siif hin agarsiisu.",
+        "surveys_none": "Amma qorannoon filannoo hin jiru.",
+        "surveys_paused": "Qorannoowwan yeroof dhaabbataniiru. Maaloo dura of eeggadhu.",
+    }
+)

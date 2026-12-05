@@ -4,12 +4,17 @@
     python scripts/review.py show <id-prefix>
     python scripts/review.py approve <id-prefix> [--admin <responder_id>] [--yes]
     python scripts/review.py reject <id-prefix> [--admin <responder_id>]
+    python scripts/review.py surveys [--all]
+    python scripts/review.py survey-show <id-prefix>
+    python scripts/review.py survey-approve <id-prefix> [--admin <responder_id>] [--yes]
+    python scripts/review.py survey-reject <id-prefix> [--admin <responder_id>]
 
 Approving creates a verified `researcher` account with a one-time password that is shown
 once here and must be shared out-of-band (phone or in person), never by email from Gasha.
 """
 
 import argparse
+import json
 import secrets
 import sys
 from pathlib import Path
@@ -104,6 +109,74 @@ def cmd_reject(args) -> None:
     print("Rejected.")
 
 
+SURVEY_CHECKLIST = [
+    "No names, phone numbers, addresses, exact locations or Telegram handles requested",
+    "No questions asking her to describe abuse in detail; no leading or blaming wording",
+    "Consent text says who is asking, why, how long it takes and how answers are used",
+    "Every question is skippable; free-text questions are few and short",
+    "Helplines (7711, 991, EWLA) are shown on the final screen (the bot adds them)",
+]
+
+
+def find_survey(conn, prefix: str):
+    rows = conn.execute(
+        "SELECT * FROM research_surveys WHERE id LIKE ?", (prefix + "%",)
+    ).fetchall()
+    if len(rows) != 1:
+        sys.exit(f"{len(rows)} surveys match '{prefix}'. Use a longer id prefix.")
+    return rows[0]
+
+
+def cmd_surveys(args) -> None:
+    with session() as conn:
+        sql = "SELECT id, status, researcher_id, title, created_at FROM research_surveys"
+        if not args.all:
+            sql += " WHERE status = 'pending_review'"
+        rows = conn.execute(sql + " ORDER BY created_at").fetchall()
+    if not rows:
+        print("No surveys.")
+    for r in rows:
+        print(f"{r['id'][:8]}  {r['status']:<14}  {r['researcher_id']}  {r['title']}")
+
+
+def cmd_survey_show(args) -> None:
+    with session() as conn:
+        r = find_survey(conn, args.id)
+    for key in (
+        "id",
+        "status",
+        "researcher_id",
+        "title",
+        "purpose_summary",
+        "consent_text",
+        "estimated_minutes",
+        "ethics_ref",
+    ):
+        print(f"{key}: {r[key]}")
+    for i, q in enumerate(json.loads(r["questions_json"]), 1):
+        opts = f"  options: {', '.join(q['options'])}" if q.get("options") else ""
+        print(f"Q{i} [{q['type']}] {q['text']}{opts}")
+
+
+def _decide_survey(args, status: str) -> None:
+    with session() as conn:
+        r = find_survey(conn, args.id)
+        if r["status"] != "pending_review":
+            sys.exit(f"Survey is already {r['status']}.")
+        if status == "approved" and not args.yes:
+            print("Survey review checklist:")
+            for item in SURVEY_CHECKLIST:
+                print(f"  [ ] {item}")
+            if input("All checks passed? Type 'yes' to approve: ").strip().lower() != "yes":
+                sys.exit("Not approved.")
+        conn.execute(
+            "UPDATE research_surveys SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?",
+            (status, args.admin, now_iso(), r["id"]),
+        )
+        conn.commit()
+    print(f"Survey {status}.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Review researcher applications.")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -122,6 +195,23 @@ def main() -> None:
     p.add_argument("id")
     p.add_argument("--admin", default=None)
     p.set_defaults(func=cmd_reject)
+
+    p = sub.add_parser("surveys")
+    p.add_argument("--all", action="store_true")
+    p.set_defaults(func=cmd_surveys)
+    p = sub.add_parser("survey-show")
+    p.add_argument("id")
+    p.set_defaults(func=cmd_survey_show)
+    p = sub.add_parser("survey-approve")
+    p.add_argument("id")
+    p.add_argument("--admin", default=None)
+    p.add_argument("--yes", action="store_true")
+    p.set_defaults(func=lambda a: _decide_survey(a, "approved"))
+    p = sub.add_parser("survey-reject")
+    p.add_argument("id")
+    p.add_argument("--admin", default=None)
+    p.add_argument("--yes", action="store_true")
+    p.set_defaults(func=lambda a: _decide_survey(a, "rejected"))
 
     args = parser.parse_args()
     init_db()

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import PhotoGuard from './miniapp/PhotoGuard.jsx';
 import Landing from './portal/Landing.jsx';
+import ResearcherHub from './portal/ResearcherHub.jsx';
 import { LANGS, pickLang } from './i18n.js';
 
 // Language lives in memory only (no localStorage / IndexedDB).
@@ -11,7 +12,13 @@ export default function App() {
   return (
     <>
       <LangSwitch lang={lang} setLang={setLang} />
-      {path.startsWith('/miniapp') ? <PhotoGuard lang={lang} /> : <Landing lang={lang} />}
+      {path.startsWith('/miniapp') ? (
+        <PhotoGuard lang={lang} />
+      ) : path.startsWith('/research') ? (
+        <ResearcherHub />
+      ) : (
+        <Landing lang={lang} />
+      )}
     </>
   );
 }

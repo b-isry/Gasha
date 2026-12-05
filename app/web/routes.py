@@ -2,18 +2,24 @@
 
 import logging
 import uuid
-from typing import Literal
+from typing import Annotated, Literal
 
 import httpx
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
-from app import vault
+from app import research, vault
 from app.classifier import classify_message, post_risk
 from app.config import settings
 from app.db import session, wipe_user
 from app.pdf_export import evidence_pdf
-from app.security import RateLimiter, sha256_hex, validate_init_data
+from app.security import (
+    RateLimiter,
+    make_session_token,
+    read_session_token,
+    sha256_hex,
+    validate_init_data,
+)
 
 log = logging.getLogger("gasha.web")
 router = APIRouter(prefix="/api/v1")
@@ -172,3 +178,103 @@ async def research_apply(body: ApplyBody, request: Request, background: Backgrou
         conn.commit()
     background.add_task(notify_admin_new_application, app_id)
     return {"ok": True}  # never echo the submitted text
+
+
+# --- Researcher hub (verified researchers only; owner-only results) ------------------
+
+login_limiter = RateLimiter(10, 300)
+
+
+class LoginBody(BaseModel):
+    researcher_id: str = Field(min_length=3, max_length=40)
+    password: str = Field(min_length=8, max_length=128)
+
+
+@router.post("/research/login")
+async def research_login(body: LoginBody, request: Request):
+    if not login_limiter.allow("login:" + (request.client.host if request.client else "?")):
+        raise HTTPException(status_code=429, detail="Too many requests. Please try later.")
+    with session() as conn:
+        try:
+            row = research.authenticate(conn, body.researcher_id.strip(), body.password)
+        except research.AccountLocked as exc:
+            raise HTTPException(
+                status_code=423,
+                detail="Locked. Try again later.",
+                headers={"X-Locked-Until": exc.until},
+            ) from None
+    if row is None:
+        raise HTTPException(status_code=401, detail="Wrong ID or password.")
+    return {
+        "token": make_session_token(row["id"], row["role"]),
+        "researcher_id": row["id"],
+        "organization": row["organization_label"],
+    }
+
+
+def current_researcher(request: Request):
+    """Verified, active researcher from the Bearer token, else 401/403."""
+    auth = request.headers.get("Authorization", "")
+    claims = read_session_token(auth[7:] if auth.startswith("Bearer ") else None)
+    if not claims:
+        raise HTTPException(status_code=401, detail="unauthorized")
+    with session() as conn:
+        row = research.get_responder(conn, claims["rid"])
+    if row is None:
+        raise HTTPException(status_code=401, detail="unauthorized")
+    if row["role"] != "researcher" or not row["is_verified"]:
+        raise HTTPException(status_code=403, detail="forbidden")
+    return row
+
+
+Option = Annotated[str, Field(min_length=1, max_length=80)]
+
+
+class Question(BaseModel):
+    text: str = Field(min_length=3, max_length=300)
+    type: Literal["choice", "scale", "text"]
+    options: list[Option] = Field(default_factory=list, max_length=8)
+
+    @model_validator(mode="after")
+    def _options(self):
+        if self.type == "choice" and len(self.options) < 2:
+            raise ValueError("choice questions need 2-8 options")
+        if self.type != "choice":
+            self.options = []
+        return self
+
+
+class SurveyBody(BaseModel):
+    title: str = Field(min_length=5, max_length=120)
+    purpose_summary: str = Field(min_length=20, max_length=1000)
+    consent_text: str = Field(min_length=20, max_length=2000)
+    estimated_minutes: int = Field(ge=1, le=30)
+    ethics_ref: str | None = Field(default=None, max_length=120)
+    questions: list[Question] = Field(min_length=1, max_length=15)
+
+
+@router.post("/research/surveys", status_code=201)
+async def create_survey(body: SurveyBody, request: Request):
+    me = current_researcher(request)
+    with session() as conn:
+        survey_id = research.create_survey(conn, me["id"], body.model_dump())
+    return {"id": survey_id, "status": "pending_review"}
+
+
+@router.get("/research/surveys/mine")
+async def my_surveys(request: Request):
+    me = current_researcher(request)
+    with session() as conn:
+        return {"surveys": research.my_surveys(conn, me["id"])}
+
+
+@router.get("/research/surveys/{survey_id}/responses")
+async def survey_responses(survey_id: str, request: Request):
+    me = current_researcher(request)
+    with session() as conn:
+        survey = research.get_survey(conn, survey_id)
+        if survey is None:
+            raise HTTPException(status_code=404, detail="not found")
+        if survey["researcher_id"] != me["id"]:  # owner-only
+            raise HTTPException(status_code=403, detail="forbidden")
+        return research.results(conn, survey)
