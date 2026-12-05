@@ -657,3 +657,57 @@ OM.update(
         "kee irra hafe.",
     }
 )
+
+# --- M11: optional Deeper check (consent per use; templates only, never model text) -------
+EN.update(
+    {
+        "btn_deep": "🔎 Deeper check",
+        "btn_deep_yes": "✅ Yes, send a redacted copy",
+        "deep_consent": "🔎 Deeper check (optional)\n\nThe rules can miss things. If you "
+        "agree, a redacted copy of this one message is sent to Google's Gemini API. Links, "
+        "phone numbers, emails, @usernames and long numbers are removed first; names and "
+        "other words may remain.\n\n• Gasha does not store it.\n• Google's own retention "
+        "terms for the Gemini API apply.\n• The answer can only make the warning stronger, "
+        "never weaker.\n\nSend it for a deeper check?",
+        "deep_unavailable": "🔎 Deeper check unavailable right now. The result above is from "
+        "Gasha's own rules.",
+        "deep_raised": "🔎 Deeper check: this looks more serious than the rules first found.",
+        "deep_same": "🔎 Deeper check: nothing more found.",
+        "deep_expired": "This check has expired. Send the message again to check it.",
+    }
+)
+AM.update(
+    {
+        "btn_deep": "🔎 ጥልቅ ፍተሻ",
+        "btn_deep_yes": "✅ አዎ፣ የተደበቀ ቅጂ ላኪ",
+        "deep_consent": "🔎 ጥልቅ ፍተሻ (አማራጭ)\n\nደንቦቹ አንዳንድ ነገሮችን ሊያመልጡ ይችላሉ። ከተስማማሽ፣ "
+        "የዚህ አንድ መልዕክት የግል መረጃው የተደበቀ ቅጂ ወደ ጎግል Gemini API ይላካል። ሊንኮች፣ ስልክ ቁጥሮች፣ "
+        "ኢሜይሎች፣ @usernames እና ረጃጅም ቁጥሮች አስቀድመው ይወገዳሉ፤ ስሞች እና ሌሎች ቃላት ሊቀሩ ይችላሉ።"
+        "\n\n• ጋሻ አያስቀምጠውም።\n• የጎግል Gemini API የራሱ የመረጃ ማቆያ ደንቦች ተፈጻሚ ይሆናሉ።\n"
+        "• መልሱ ማስጠንቀቂያውን ሊያጠነክር ብቻ ይችላል፤ በፍጹም አያቀልለውም።\n\nለጥልቅ ፍተሻ ይላክ?",
+        "deep_unavailable": "🔎 ጥልቅ ፍተሻ አሁን አይገኝም። ከላይ ያለው ውጤት ከጋሻ የራሱ ደንቦች ነው።",
+        "deep_raised": "🔎 ጥልቅ ፍተሻ፦ ይህ ደንቦቹ መጀመሪያ ካገኙት የበለጠ አሳሳቢ ይመስላል።",
+        "deep_same": "🔎 ጥልቅ ፍተሻ፦ ተጨማሪ ነገር አልተገኘም።",
+        "deep_expired": "ይህ ፍተሻ ጊዜው አልፏል። ለመፈተሽ መልዕክቱን እንደገና ላኪ።",
+    }
+)
+OM.update(
+    {
+        "btn_deep": "🔎 Sakatta'iinsa gadi fagoo",
+        "btn_deep_yes": "✅ Eeyyee, garagalcha haguugame ergi",
+        "deep_consent": "🔎 Sakatta'iinsa gadi fagoo (filannoo)\n\nSeerri wantoota tokko tokko "
+        "dhiisuu danda'a. Yoo walii galte, garagalchi ergaa tokkoo kanaa kan odeeffannoon "
+        "dhuunfaa irraa haqame Google Gemini API'tti ergama. Liinkiiwwan, lakkoofsota bilbilaa, "
+        "imeeliiwwan, @usernames fi lakkoofsonni dheeraan dura haqamu; maqaaleen fi jechoonni "
+        "biroo hafuu danda'u.\n\n• Gashan hin kuusu.\n• Seerri kuusaa Google Gemini API "
+        "mataa isaa hojii irra oola.\n• Deebiin akeekkachiisa cimsuu qofa danda'a, gonkumaa "
+        "hin laaffisu.\n\nSakatta'iinsa gadi fagoof haa ergamu?",
+        "deep_unavailable": "🔎 Sakatta'iinsi gadi fagoo amma hin jiru. Bu'aan olii seera "
+        "Gashaa mataa isaa irraa ti.",
+        "deep_raised": "🔎 Sakatta'iinsa gadi fagoo: kun kan seerri jalqaba argate caalaa "
+        "cimaa fakkaata.",
+        "deep_same": "🔎 Sakatta'iinsa gadi fagoo: wanti dabalataa hin argamne.",
+        "deep_expired": "Sakatta'iinsi kun yeroon isaa darbeera. Sakatta'uuf ergaa irra "
+        "deebi'ii ergi.",
+    }
+)

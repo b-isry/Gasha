@@ -60,6 +60,7 @@ class Settings:
     )
     ai_api_key: str = field(default_factory=lambda: os.getenv("AI_API_KEY", ""))
     ai_model: str = field(default_factory=lambda: os.getenv("AI_MODEL", "gemini-2.5-flash"))
+    deep_rate_limit: int = field(default_factory=lambda: int(os.getenv("GASHA_DEEP_LIMIT", "5")))
     # Link check: follow redirects and look up domain age (RDAP). "0" = offline rules only.
     link_lookups: bool = field(default_factory=lambda: os.getenv("GASHA_LINK_LOOKUPS", "1") == "1")
     phishing_list_path: str = field(

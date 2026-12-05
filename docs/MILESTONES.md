@@ -84,9 +84,12 @@ Status: done, 2026-12-05, 80 tests pass + ruff clean; tests run offline (`GASHA_
 Status: done, 2026-12-05, build passes; headless Edge run against FastAPI with the production CSP: NSFW + OCR work, 0 CSP violations, no non-GET request, only external request is telegram.org, localStorage/IndexedDB empty; 80 tests + ruff pass. Sizes: initial Mini App 54 KB gzip, nudity check +2.7 MB gzip, OCR +6.6 MB gzip (lazy); dist 21.9 MB (three OCR engine variants, one is downloaded). Face-count warning skipped: no detector package ships its weights (TF Hub/Kaggle downloads only). Live phone test (sendData, theme, remote-debug network tab) still to run (DEMO_RUNBOOK 4b). Server does not gzip responses yet. am/om strings need native review.
 
 ## Milestone 11: Gemini Deep Check (Opt-In)
-- [ ] Bot "Deep check" button after a rule-based result; asks consent for that single use and shows exactly what is sent (redacted preview).
-- [ ] Merge enum-only output with the rule-based result; never show model text; never a reply to the sender.
-- **Done when:** tests cover no call without consent, no call when off, redacted payload, and invalid output ignored.
+- [x] Hosted provider: Gemini REST `generateContent`, key in `x-goog-api-key`, `AI_MODEL`, httpx 8 s; static system instruction, redacted text (≤1000 chars) as one JSON-quoted string; `responseMimeType` JSON + `responseSchema` (level 0–5, categories, scam_type, confidence); temperature 0, `thinkingBudget` 0 on 2.5 Flash/Flash-Lite; safety thresholds `OFF`.
+- [x] Block reason, non-STOP finish, HTTP errors, timeouts and schema failures → silent rule-based fallback + one-line "deeper check unavailable" note. Rule level is the floor; low confidence never raises; out-of-enum values discarded; user text only from i18n templates.
+- [x] `POST /api/v1/analyze/deep` (explicit `consent: true`, else `400`; rate-limited). Bot: "🔎 Deeper check" button with a one-screen consent notice (en/am/om), also after link/number and Mini App screenshot-text checks.
+- **Done when:** tests cover off mode, consent, injection, rule floor, schema rejection and block-reason fallback (HTTP mocked, no real key).
+
+Status: done, 2026-12-05, 100 tests pass (20 new) + ruff clean; no real Gemini call made (no key), so request shape follows the REST docs and must be tried once with a real key before the demo; levels are string enums ("0"–"5") because Gemini schema enums are strings, and 0 = nothing found; the consent screen does not repeat the message text (avoids re-exposure); bot keeps only the redacted copy in RAM for 5 min; am/om consent text needs native review.
 
 ## Milestone 12: Mini App Proof Box
 - [ ] Proof Box in the Mini App (initData + PIN): list, add from text, export PDF, wipe, decoy PIN behaviour.

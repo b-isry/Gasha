@@ -43,15 +43,25 @@ def main_menu(lang: str) -> M:
     )
 
 
-def result_kb(lang: str) -> M:
+def result_kb(lang: str, deep: bool = False) -> M:
+    rows = [[B(t(lang, "btn_save"), callback_data="p:save")]]
+    if deep:  # only when AI_MODE=hosted and a key is set
+        rows.append([B(t(lang, "btn_deep"), callback_data="d:ask")])
+    rows += [
+        [
+            B(t(lang, "btn_alert"), callback_data="f:alert"),
+            B(t(lang, "btn_hide"), callback_data="m:hide"),
+        ],
+        [B(t(lang, "btn_menu"), callback_data="m:menu")],
+    ]
+    return M(rows)
+
+
+def deep_consent(lang: str) -> M:
     return M(
         [
-            [B(t(lang, "btn_save"), callback_data="p:save")],
-            [
-                B(t(lang, "btn_alert"), callback_data="f:alert"),
-                B(t(lang, "btn_hide"), callback_data="m:hide"),
-            ],
-            [B(t(lang, "btn_menu"), callback_data="m:menu")],
+            [B(t(lang, "btn_deep_yes"), callback_data="d:yes")],
+            [B(t(lang, "btn_cancel"), callback_data="d:no")],
         ]
     )
 
