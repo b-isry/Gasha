@@ -22,9 +22,9 @@ from telegram.ext import (
     filters,
 )
 
-from app import cases, vault
+from app import services, vault
 from app.bot import keyboards as kb
-from app.bot import meta, shield, surveys
+from app.bot import meta, report, shield, surveys
 from app.bot.i18n import BADGE_EMOJI, LANGS, t
 from app.classifier import classify_message
 from app.db import session, wipe_user
@@ -146,7 +146,15 @@ async def _disguised(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 
 async def hide(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     ud, lang = context.user_data, _lang(update, context)
-    for key in ("pending", "unlocked_until", "await", "survey_run", "post_draft", "meta_draft"):
+    for key in (
+        "pending",
+        "unlocked_until",
+        "await",
+        "survey_run",
+        "post_draft",
+        "meta_draft",
+        "report",
+    ):
         ud.pop(key, None)
     ud["disguised"] = True
     if update.callback_query:
@@ -203,6 +211,8 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if state == "meta_draft":
         await meta.on_draft(update, context)
         return
+    if state and await report.on_state(state, update, context):
+        return
     if state:
         await _on_state(state, update, context, text)
         return
@@ -218,6 +228,10 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 async def on_image(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     lang = _lang(update, context)
     msg = update.message
+    state = context.user_data.get("await") or ""
+    if state == "report_text" or state.startswith("case_"):
+        await msg.reply_text(t(lang, "case_text_only"))  # the thread is text-only
+        return
     if context.user_data.get("await") == "post_draft":
         context.user_data.pop("await")
         await shield.on_post_draft(update, context)
@@ -270,12 +284,6 @@ async def _on_state(state: str, update: Update, context, text: str) -> None:
     elif state.startswith("enter_pin:"):
         await _delete(update.message)
         await _enter_pin(state.split(":", 1)[1], update, context, text)
-    elif state == "share_contact":
-        await _delete(update.message)
-        with session() as conn:
-            user = vault.get_user(conn, _uid(update))
-            n = cases.share_contact(conn, user["id"], text) if user and _unlocked(context) else 0
-        await _send(update, t(lang, "contact_shared", n=n))
     elif state == "friend_label":
         with session() as conn:
             user = vault.get_or_create_user(conn, _uid(update), lang)
@@ -407,6 +415,7 @@ async def _alert_friends(update: Update, context) -> None:
 async def _do_wipe(update: Update, context) -> None:
     lang = _lang(update, context)
     with session() as conn:
+        services.wipe_her_cases(conn, _uid(update))
         user = vault.get_user(conn, _uid(update))
         if user:
             wipe_user(conn, user["id"])
@@ -462,8 +471,6 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             await _require_pin(update, context, "save")
     elif data == "p:export":
         await _require_pin(update, context, "export")
-    elif data in ("p:share", "p:contact", "p:revoke"):
-        await _share_action(update, context, data)
     elif data == "p:lock":
         ud.pop("unlocked_until", None)
         await _delete(query.message)
@@ -508,6 +515,8 @@ def build_application(token: str) -> Application:
     app.add_handler(CallbackQueryHandler(surveys.on_callback, pattern=r"^s:"))
     app.add_handler(CommandHandler("meta", meta.meta_cmd, filters=PRIVATE))
     app.add_handler(CallbackQueryHandler(meta.on_callback, pattern=r"^g:"))
+    app.add_handler(CommandHandler("cases", report.cases_cmd, filters=PRIVATE))
+    app.add_handler(CallbackQueryHandler(report.on_callback, pattern=r"^r:"))
     app.add_handler(CallbackQueryHandler(on_callback))
     app.add_handler(MessageHandler(PRIVATE & filters.TEXT & ~filters.COMMAND, on_text))
     app.add_handler(MessageHandler(PRIVATE & (filters.PHOTO | filters.Document.IMAGE), on_image))
@@ -516,21 +525,3 @@ def build_application(token: str) -> Application:
     app.add_error_handler(on_error)
     return app
 
-
-async def _share_action(update: Update, context, data: str) -> None:
-    """Case sharing needs an unlocked Proof Box."""
-    ud, lang = context.user_data, _lang(update, context)
-    if not _unlocked(context):
-        await _require_pin(update, context, "open")
-        return
-    with session() as conn:
-        user = vault.get_user(conn, _uid(update))
-        if data == "p:share":
-            share = cases.create_share(conn, user["id"])
-            await _send(update, t(lang, "share_created", **share), kb.share_case(lang))
-        elif data == "p:contact":
-            ud["await"] = "share_contact"
-            await _send(update, t(lang, "ask_contact"))
-        else:
-            n = cases.revoke_all(conn, user["id"])
-            await _send(update, t(lang, "shares_revoked", n=n))

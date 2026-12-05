@@ -54,22 +54,6 @@ CREATE TABLE IF NOT EXISTS responders (
     created_at TEXT NOT NULL
 );
 
--- consented_contact_enc is Fernet-encrypted and set only after explicit user consent.
-CREATE TABLE IF NOT EXISTS case_shares (
-    id TEXT PRIMARY KEY,
-    case_code TEXT UNIQUE NOT NULL,
-    user_id TEXT NOT NULL,
-    responder_id TEXT,
-    access_code_hash TEXT NOT NULL,
-    identity_shared INTEGER NOT NULL DEFAULT 0,
-    consented_contact_enc TEXT,
-    expires_at TEXT NOT NULL,
-    revoked_at TEXT,
-    created_at TEXT NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (responder_id) REFERENCES responders(id)
-);
-
 -- Filled by the landing-page "For researchers" form (public, rate-limited, honeypot).
 -- Reviewed manually by an admin. Approval creates a researcher row in `responders`.
 CREATE TABLE IF NOT EXISTS researcher_applications (
@@ -131,4 +115,81 @@ CREATE TABLE IF NOT EXISTS rate_limits (
     scope_key TEXT PRIMARY KEY,
     window_start TEXT NOT NULL,
     request_count INTEGER NOT NULL DEFAULT 0
+);
+
+-- Support services (shelters, child protection, legal aid). They apply with a name, work
+-- email and documents; a Gasha admin approves them by hand before they can sign in.
+CREATE TABLE IF NOT EXISTS service_orgs (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    password_hash TEXT,
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'approved', 'rejected', 'suspended')),
+    failed_attempts INTEGER NOT NULL DEFAULT 0,
+    locked_until TEXT,
+    reviewed_at TEXT,
+    created_at TEXT NOT NULL
+);
+
+-- Verification documents, Fernet-encrypted. Read only by an admin through the review CLI.
+CREATE TABLE IF NOT EXISTS service_documents (
+    id TEXT PRIMARY KEY,
+    org_id TEXT NOT NULL,
+    filename TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    size_bytes INTEGER NOT NULL,
+    data_enc BLOB NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (org_id) REFERENCES service_orgs(id) ON DELETE CASCADE
+);
+
+-- A report she sends from the bot to one service. Not linked to `users` (no account needed).
+-- tg_key is a keyed hash (to find her own cases); chat_id_enc is Fernet-encrypted (to deliver
+-- replies). The service never sees either. Deleted 30 days after the case closes, or at /wipe.
+CREATE TABLE IF NOT EXISTS service_cases (
+    id TEXT PRIMARY KEY,
+    case_code TEXT UNIQUE NOT NULL,
+    org_id TEXT NOT NULL,
+    tg_key TEXT NOT NULL,
+    chat_id_enc TEXT,
+    language TEXT NOT NULL DEFAULT 'en',
+    level INTEGER NOT NULL DEFAULT 0,
+    category TEXT NOT NULL,
+    flags TEXT NOT NULL DEFAULT '',
+    about_child INTEGER NOT NULL DEFAULT 0,
+    evidence_hash TEXT,
+    contact_enc TEXT,
+    status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'open', 'closed')),
+    closed_by TEXT CHECK (closed_by IN ('her', 'service')),
+    is_demo INTEGER NOT NULL DEFAULT 0,
+    last_activity_at TEXT NOT NULL,
+    closed_at TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (org_id) REFERENCES service_orgs(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_service_cases_org ON service_cases(org_id, status);
+CREATE INDEX IF NOT EXISTS idx_service_cases_tg ON service_cases(tg_key);
+
+-- Thread messages, text only (no images), Fernet-encrypted.
+CREATE TABLE IF NOT EXISTS service_messages (
+    id TEXT PRIMARY KEY,
+    case_id TEXT NOT NULL,
+    sender TEXT NOT NULL CHECK (sender IN ('her', 'service', 'system')),
+    body_enc TEXT NOT NULL,
+    delivered INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (case_id) REFERENCES service_cases(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_service_messages_case ON service_messages(case_id, created_at);
+
+-- Every view, reply, contact offer and close by a service. Never holds message text.
+-- Kept after a case is purged (it holds only the case code, the action and the time).
+CREATE TABLE IF NOT EXISTS service_audit (
+    id TEXT PRIMARY KEY,
+    org_id TEXT NOT NULL,
+    case_code TEXT NOT NULL,
+    action TEXT NOT NULL CHECK (action IN ('view', 'reply', 'offer_contact', 'close')),
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (org_id) REFERENCES service_orgs(id) ON DELETE CASCADE
 );

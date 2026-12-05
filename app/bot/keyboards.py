@@ -10,6 +10,7 @@ from app.bot.i18n import LANG_NAMES, t
 def main_menu(lang: str) -> M:
     return M(
         [
+            [B(t(lang, "btn_report"), callback_data="r:start")],
             [B(t(lang, "btn_proof"), callback_data="m:proof")],
             [B(t(lang, "btn_friends"), callback_data="m:friends")],
             [B(t(lang, "btn_boundary"), callback_data="m:boundary")],
@@ -47,7 +48,6 @@ def proof_open(lang: str) -> M:
     return M(
         [
             [B(t(lang, "btn_export"), callback_data="p:export")],
-            [B(t(lang, "btn_share_case"), callback_data="p:share")],
             [
                 B(t(lang, "btn_lock"), callback_data="p:lock"),
                 B(t(lang, "btn_hide"), callback_data="m:hide"),
@@ -90,11 +90,3 @@ def post_confirm(lang: str) -> M:
         ]
     )
 
-
-def share_case(lang: str) -> M:
-    return M(
-        [
-            [B(t(lang, "btn_share_contact"), callback_data="p:contact")],
-            [B(t(lang, "btn_revoke_shares"), callback_data="p:revoke")],
-        ]
-    )
