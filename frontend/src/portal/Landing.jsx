@@ -174,7 +174,6 @@ export default function Landing({ lang, setLang }) {
           <div className="lp-hero-copy lp-reveal">
             <p className="lp-eyebrow">{t(lang, 'eyebrow')}</p>
             <h1>{t(lang, 'hero_title')}</h1>
-            <p className="lp-hero-am" lang="am">ጋሻ — ደህንነትሽን እንጠብቃለን</p>
             <p className="lp-hero-sub">{t(lang, 'hero_sub')}</p>
             <div className="lp-cta-row">
               <TelegramLink className="lp-btn primary" lang={lang}>
