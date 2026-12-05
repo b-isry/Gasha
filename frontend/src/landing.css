@@ -36,8 +36,7 @@ html { scroll-behavior: smooth; }
 
 /* Header */
 .lp-header-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 20px; padding-bottom: 20px; }
-.lp-brand { display: inline-flex; align-items: center; gap: 12px; font-family: var(--lp-serif); font-size: 24px; font-weight: 500; letter-spacing: -0.01em; }
-.lp-logo-mark { width: 30px; height: 34px; flex: none; }
+.lp-brand { display: inline-flex; align-items: center; gap: 12px; font-family: var(--lp-serif); font-size: 24px; font-weight: 600; color: var(--lp-brand); letter-spacing: -0.01em; }
 .lp-nav { display: flex; align-items: center; gap: 22px; font-size: 15px; }
 .lp-nav > a:not(.lp-btn) { color: var(--lp-ink); transition: color 0.2s var(--lp-ease); }
 .lp-nav > a:not(.lp-btn):hover { color: var(--lp-brand); }
@@ -87,7 +86,7 @@ html { scroll-behavior: smooth; }
 .lp-btn.unset { cursor: not-allowed; }
 
 /* Hero */
-.lp-hero { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 48px; align-items: center; padding-top: 58px; padding-bottom: 72px; }
+.lp-hero { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 48px; align-items: center; padding-top: 58px; padding-bottom: 72px; }
 .lp-eyebrow { color: var(--lp-brand); font-size: 13.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 .lp-hero h1 { font-family: var(--lp-serif); font-weight: 600; font-size: clamp(36px, 5.6vw, 66px); overflow-wrap: break-word; line-height: 1.05; letter-spacing: -0.02em; margin-top: 14px; }
 .lp-hero-am { color: var(--lp-brand); font-size: 26px; font-weight: 600; margin-top: 10px; }
@@ -95,20 +94,19 @@ html { scroll-behavior: smooth; }
 .lp-cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
 .lp-hero-note { color: var(--lp-muted); font-size: 14px; margin-top: 24px; }
 
-/* Phone mock */
+/* Hero art: illustration with the chat card overlapping its lower-left corner */
+.lp-art { position: relative; padding: 0 0 56px 0; justify-self: end; width: 100%; max-width: 440px; }
+.lp-art-img { display: block; width: 78%; height: auto; margin-left: auto; border-radius: 44% 44% 24px 24px / 30% 30% 24px 24px; }
 .lp-phone {
-  background: var(--lp-card); border: 1px solid var(--lp-line); border-radius: 26px;
-  padding: 20px 16px 20px; box-shadow: 0 24px 48px -24px rgba(34, 26, 51, 0.22);
-  font-size: 14px; line-height: 1.5;
+  position: absolute; left: 0; bottom: 0; width: 64%;
+  background: var(--lp-card); border-radius: 16px; padding: 10px;
+  box-shadow: 0 18px 40px -16px rgba(34, 26, 51, 0.28);
+  font-size: 13px; line-height: 1.5;
 }
-.lp-phone-title { text-align: center; color: var(--lp-muted); font-size: 13px; font-weight: 500; }
-.lp-bubble { background: var(--lp-lav); border-radius: 12px; padding: 10px 14px; margin: 16px 0 12px 36px; color: var(--lp-ink); }
-.lp-result { background: #fbe9ea; border: 1px solid #f1c3c9; border-radius: 12px; padding: 14px 14px 16px; margin-right: 40px; }
+.lp-bubble { background: var(--lp-lav); border-radius: 8px; padding: 8px 10px; color: var(--lp-ink); }
+.lp-result { background: #fbe9ea; border: 1px solid #f1c3c9; border-radius: 8px; padding: 8px 10px 10px; margin-top: 8px; }
 .lp-result-title { color: #9b1c1c; font-weight: 600; }
-.lp-result-text { color: var(--lp-ink); margin-top: 6px; }
-.lp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.lp-chip { border: 1px solid var(--lp-ink); border-radius: 999px; padding: 6px 11px; font-size: 13px; color: var(--lp-ink); background: #fff; }
-.lp-chip.dark { background: var(--lp-ink); color: #fff; }
+.lp-result-text { color: var(--lp-ink); margin-top: 4px; }
 
 /* Dark band */
 .lp-band { background: var(--lp-ink); color: #fff; }
@@ -198,7 +196,7 @@ html { scroll-behavior: smooth; }
 @media (max-width: 860px) {
   .lp-wrap { padding: 0 22px; }
   .lp-hero { grid-template-columns: minmax(0, 1fr); padding-top: 36px; padding-bottom: 52px; }
-  .lp-phone { max-width: 400px; }
+  .lp-art { justify-self: center; max-width: 400px; }
   .lp-ways, .lp-lines { grid-template-columns: 1fr; }
   .lp-privacy, .lp-research-grid { grid-template-columns: 1fr; gap: 28px; }
   .lp-privacy { padding: 30px 24px; margin-top: 56px; }

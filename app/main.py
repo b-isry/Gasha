@@ -8,8 +8,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app import services
 from app.config import ROOT_DIR, settings
-from app.db import init_db
+from app.db import init_db, session
 from app.security import verify_webhook_secret
 from app.web.routes import router
 
@@ -44,6 +45,8 @@ async def _set_menu_button(bot) -> None:
 async def lifespan(_app: FastAPI):
     global bot_app
     init_db()
+    with session() as conn:
+        services.purge_expired(conn)  # closed cases past the retention period
     if settings.bot_token:
         from app.bot.handlers import build_application
 
@@ -143,6 +146,5 @@ if (DIST / "index.html").exists():
     @app.get("/", include_in_schema=False)
     @app.get("/research", include_in_schema=False)
     @app.get("/hub", include_in_schema=False)
-    @app.get("/responder", include_in_schema=False)
     async def spa_index():
         return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-store"})

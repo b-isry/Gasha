@@ -19,9 +19,9 @@ from app.db import session
 TG_ID = 900777
 PIN = "4821"
 DECOY = "1111"
-MENU_ACTIONS = ["m:proof", "m:friends", "m:boundary", "s:list", "m:help", "m:lang"]
+MENU_ACTIONS = ["h:start", "m:proof", "m:friends", "m:boundary", "s:list", "m:help", "m:lang"]
 MENU_ACTIONS += ["m:hide", "m:wipe"]
-MENU_KEYS = ["btn_proof", "btn_friends", "btn_boundary", "btn_surveys", "btn_help"]
+MENU_KEYS = ["btn_report", "btn_proof", "btn_friends", "btn_boundary", "btn_surveys", "btn_help"]
 MENU_KEYS += ["btn_lang", "btn_hide", "btn_wipe"]
 
 
@@ -184,7 +184,7 @@ def test_language_button_in_menu_switches_and_persists(db_path):
     her = Her()
     unlock(her)
     text, markup = her.tap("l:om")[0]
-    assert text == t("om", "menu") and labels(markup)[0] == t("om", "btn_proof")
+    assert text == t("om", "menu") and labels(markup)[0] == t("om", "btn_report")
     assert user_row()["language"] == "om"
 
 
