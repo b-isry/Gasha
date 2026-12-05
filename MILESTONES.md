@@ -27,9 +27,11 @@ Status: done, 2026-12-05, 36 tests pass; `kind: post` returns caption risk; 422 
 Status: done, 2026-12-05, 6 tests pass; Telegram IDs stored as HMAC hashes; decoy PIN fakes success and changes nothing; wipe needs PIN if set; PDF code untested (reportlab not installed, no network); am/om strings need native review.
 
 ## Milestone 4 (P0): Mini App Photo Guard
-- [ ] `PhotoGuard.jsx` (plain JS): read EXIF/GPS, strip via `<canvas>` re-encode in RAM, caption rules for risky details, green/yellow/red result.
-- [ ] CSP `connect-src 'self'`, no analytics, no storage of photos.
+- [x] `PhotoGuard.jsx` (plain JS): read EXIF/GPS, strip via `<canvas>` re-encode in RAM, caption rules for risky details, green/yellow/red result.
+- [x] CSP `connect-src 'self'`, no analytics, no storage of photos.
 - **Done when:** `npm run build` succeeds and the network tab shows no image upload during the demo.
+
+Status: done, 2026-12-05, build passes; own JPEG EXIF reader (no deps), caption rules run on-device (no fetch at all); CSP sent by FastAPI at `/miniapp`; network-tab check still to do live; bot menu has no Mini App button yet.
 
 ## Milestone 5 (P0): Landing Page & Researcher Application
 - [ ] `Landing.jsx`: promo, privacy promises, helplines, "Open Gasha on Telegram" button, language switch.

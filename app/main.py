@@ -5,9 +5,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
-from app.config import settings
+from app.config import ROOT_DIR, settings
 from app.db import init_db
 from app.security import verify_webhook_secret
 from app.web.routes import router
@@ -64,9 +65,26 @@ async def telegram_webhook(request: Request):
     return {"ok": True}
 
 
+# Strict CSP: the Mini App and site may only talk to this origin (no image upload elsewhere,
+# no analytics). frame-ancestors lets Telegram Web embed the Mini App.
+CSP = (
+    "default-src 'self'; connect-src 'self'; img-src 'self' blob: data:; "
+    "script-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; "
+    "base-uri 'none'; form-action 'self'; "
+    "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
+)
+SECURITY_HEADERS = {
+    "Content-Security-Policy": CSP,
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+    "Permissions-Policy": "geolocation=(), camera=(), microphone=()",
+}
+
+
 @app.middleware("http")
 async def status_only_logging(request: Request, call_next):
     response = await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
     log.info("%s %s -> %s", request.method, request.url.path, response.status_code)
     return response
 
@@ -81,3 +99,14 @@ async def validation_error(_request: Request, exc: RequestValidationError):
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+# Built React app (landing page + Mini App). Mounted last so API routes win.
+DIST = ROOT_DIR / "frontend" / "dist"
+if (DIST / "index.html").exists():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/miniapp", include_in_schema=False)
+    async def spa_index():
+        return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-store"})

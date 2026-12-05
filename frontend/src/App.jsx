@@ -1,0 +1,38 @@
+import { useState } from 'react';
+import PhotoGuard from './miniapp/PhotoGuard.jsx';
+import { LANGS, pickLang } from './i18n.js';
+
+// Language lives in memory only (no localStorage / IndexedDB).
+export default function App() {
+  const [lang, setLang] = useState(pickLang());
+  const path = window.location.pathname;
+
+  return (
+    <>
+      <LangSwitch lang={lang} setLang={setLang} />
+      {path.startsWith('/miniapp') ? <PhotoGuard lang={lang} /> : <Home lang={lang} />}
+    </>
+  );
+}
+
+function Home() {
+  return null;
+}
+
+export function LangSwitch({ lang, setLang }) {
+  return (
+    <nav className="lang-switch" aria-label="Language">
+      {LANGS.map(([code, name]) => (
+        <button
+          key={code}
+          type="button"
+          className={code === lang ? 'active' : ''}
+          aria-pressed={code === lang}
+          onClick={() => setLang(code)}
+        >
+          {name}
+        </button>
+      ))}
+    </nav>
+  );
+}
