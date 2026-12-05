@@ -13,9 +13,11 @@ Hackathon rule: code freeze is **16:15**. Do the milestones in order. Run `pytes
 Status: done, 2026-12-05, ruff clean + health/security smoke run; rate limiter is in-memory with HMAC-hashed keys; schema.sql copied from `schema (2).sql`; docs kept at repo root.
 
 ## Milestone 2 (P0): Rule-Based Classifier & Pre-Post Risk Engine
-- [ ] 5-level threat classification and `green` / `yellow` / `red` pre-post risk for Amharic (Ge'ez & Latin), Afaan Oromo, English, including blackmail, stalking, scam/phishing, Telebirr extortion.
-- [ ] `POST /api/v1/analyze/message` with validation and rate limiting.
+- [x] 5-level threat classification and `green` / `yellow` / `red` pre-post risk for Amharic (Ge'ez & Latin), Afaan Oromo, English, including blackmail, stalking, scam/phishing, Telebirr extortion.
+- [x] `POST /api/v1/analyze/message` with validation and rate limiting.
 - **Done when:** tests cover the 5-level mapping, risk badges, and `429`.
+
+Status: done, 2026-12-05, 36 tests pass; `kind: post` returns caption risk; 422 never echoes input; am/om lexicon is a starter set needing native-speaker review.
 
 ## Milestone 3 (P0): Telegram Bot Core, Friends Circle, Proof Box & `/wipe`
 - [ ] Async handlers in three languages, disguise/PIN and decoy PIN, boundary filter, Friends Circle, Proof Box, hashed PDF export, `/wipe`.

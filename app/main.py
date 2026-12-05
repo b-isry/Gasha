@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.db import init_db
+from app.web.routes import router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("gasha")
@@ -20,6 +21,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Gasha", lifespan=lifespan)
+app.include_router(router)
 
 
 @app.middleware("http")
