@@ -1,4 +1,5 @@
 import './landingStrings.js';
+import './hubStrings.js';
 import { t } from '../i18n.js';
 import ResearchApply from './ResearchApply.jsx';
 
@@ -65,6 +66,9 @@ export default function Landing({ lang }) {
           <li><a href="tel:991">{t(lang, 'h_991')}</a></li>
           <li>{t(lang, 'h_ewla')}</li>
         </ul>
+        <p>
+          <a href="/hub">{t(lang, 'hub_title')}</a> · <a href="/api/v1/policy/brief.pdf">{t(lang, 'hub_policy_title')} (PDF)</a>
+        </p>
       </section>
 
       <section className="page" id="researchers">

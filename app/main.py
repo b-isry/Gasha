@@ -109,5 +109,6 @@ if (DIST / "index.html").exists():
     @app.get("/", include_in_schema=False)
     @app.get("/miniapp", include_in_schema=False)
     @app.get("/research", include_in_schema=False)
+    @app.get("/hub", include_in_schema=False)
     async def spa_index():
         return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-store"})

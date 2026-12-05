@@ -1,0 +1,24 @@
+# API — Gasha (ጋሻ)
+
+Base: `/api/v1` unless noted. JSON in/out. Request bodies are never logged. Validation errors return `422 {"detail","fields"}` without echoing input. Every response carries the strict CSP (`connect-src 'self'`).
+
+| Method & path | Auth | Built | Notes |
+|---|---|---|---|
+| `GET /health` | none | ✅ | `200 {"status":"ok"}` |
+| `POST /telegram/webhook` | header `X-Telegram-Bot-Api-Secret-Token` | ✅ | `403` on a bad secret; `503` if the bot is not running |
+| `POST /analyze/message` | none, rate-limited (`429`) | ✅ | `{text ≤4000, kind: incoming\|post}` → level 0–5, label, flags, badge; `post_risk` when `kind=post`. Zero storage |
+| `POST /proof` | `X-Telegram-Init-Data` + PIN in body | ✅ | Stores SHA-256 + code summary only. `401` wrong PIN, `423` locked (5 tries → 15 min), `429` |
+| `GET /proof/export.pdf` | initData + header `X-Gasha-Pin` | ✅ | Evidence PDF with "not verified" notice; `X-PDF-SHA256` header; `503` if reportlab missing |
+| `POST /user/wipe` | initData + PIN | ✅ | Cascade delete → `wal_checkpoint(TRUNCATE)` → `VACUUM`. Decoy PIN: fake success |
+| `POST /research/apply` | public, rate-limited, honeypot | ✅ | `201 {"ok":true}`; creates a `new` application; admin chat gets a notice (no text) |
+| `GET/POST /admin/applications[/{id}/decision]` | role `admin` | ➖ | Done via `scripts/review.py list/approve/reject` (creates the researcher account) |
+| `POST /research/login` | public, rate-limited | ✅ | `{researcher_id, password}` → `{token}` (8 h). `401`, `423` after 5 fails |
+| `POST /research/surveys` | Bearer, verified researcher | ✅ | Creates `pending_review`; 1–15 questions (`choice`/`scale`/`text`) |
+| `GET /research/surveys/mine` | Bearer, researcher | ✅ | Own surveys with status and response counts |
+| `POST /admin/surveys/{id}/decision` | role `admin` | ➖ | Done via `scripts/review.py survey-approve/survey-reject` |
+| `GET /research/surveys/public` | bot only | ➖ | Bot reads `app.research.approved_surveys()` in-process |
+| `POST /research/surveys/{id}/responses` | anonymous | ➖ | Bot calls `app.research.submit_response()` in-process; no user ID, date-only |
+| `GET /research/surveys/{id}/responses` | Bearer, owner researcher | ✅ | `403` non-owner; `{"locked":true,count,threshold}` below threshold; else per-question aggregates |
+| `GET /policy/brief.pdf` | public | ✅ | Policy/law brief; references marked for legal-lead verification; `503` if reportlab missing |
+
+Pages served from `frontend/dist`: `/` landing, `/miniapp` Photo Guard, `/hub` message helper + policy brief, `/research` researcher hub.

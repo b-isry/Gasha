@@ -66,3 +66,81 @@ def evidence_pdf(items: list[dict]) -> bytes:
     story += [Spacer(1, 12), Paragraph(SUPPORT, small)]
     doc.build(story)
     return buf.getvalue()
+
+
+# --- Policy / law brief (public) ---------------------------------------------------------
+
+POLICY_SECTIONS = [
+    (
+        "Why this brief",
+        "Women in Ethiopia face online harassment, sextortion, non-consensual sharing of "
+        "images, impersonation, stalking, scams and account takeovers. This brief gives "
+        "survivors, helpers and decision-makers a short, plain-language starting point.",
+    ),
+    (
+        "Common forms of online harm",
+        "Insults and comment raids; sexual harassment; blackmail and sextortion (threats to "
+        "share images unless money or more images are sent, often by Telebirr or other mobile "
+        "money); stalking across accounts and locations; fake job, modeling and scholarship "
+        "offers; login-code phishing and account takeover.",
+    ),
+    (
+        "First steps for a survivor",
+        "Don't pay and don't delete. Save the messages, usernames, dates and payment receipts. "
+        "Do not reply to the sender. Check privacy settings and active sessions. If you suspect "
+        "spyware, talk to a helpline before removing it. If you are in danger, call 991.",
+    ),
+    (
+        "Legal framework (to be verified by the legal lead)",
+        "[LEGAL LEAD MUST VERIFY BEFORE USE] Computer Crime Proclamation No. 958/2016 is "
+        "expected to cover offences such as illegal access, computer-related threats and "
+        "dissemination of obscene or harmful content. Any newer data-protection law and the "
+        "relevant Criminal Code provisions must be confirmed (number, year, articles) by the "
+        "legal lead. This brief is not legal advice.",
+    ),
+    (
+        "Policy asks",
+        "1. Survivor-centred reporting at police and platform level, with trained officers. "
+        "2. Fast takedown paths for non-consensual intimate images. "
+        "3. Clear rules on preserving digital evidence without forcing survivors to re-share "
+        "intimate content. "
+        "4. Mobile-money cooperation to trace extortion payments. "
+        "5. Digital-safety education in Amharic, Afaan Oromo and other languages.",
+    ),
+    (
+        "Where to get help",
+        "7711 (free helpline), 991 (police), EWLA (Ethiopian Women Lawyers Association, free "
+        "legal aid). StopNCII.org can help stop intimate images from spreading; the "
+        "fingerprint is made on your own device.",
+    ),
+]
+
+
+def policy_brief_pdf() -> bytes:
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.lib.units import cm
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        title="Online harassment: policy and law brief",
+        author="Gasha",
+        leftMargin=2 * cm,
+        rightMargin=2 * cm,
+    )
+    styles = getSampleStyleSheet()
+    story = [
+        Paragraph("Online harassment against women in Ethiopia", styles["Title"]),
+        Paragraph("Policy and law brief · Gasha (demo build)", styles["Italic"]),
+        Spacer(1, 10),
+    ]
+    for heading, text in POLICY_SECTIONS:
+        story += [
+            Paragraph(escape(heading), styles["Heading2"]),
+            Paragraph(escape(text), styles["BodyText"]),
+        ]
+    doc.build(story)
+    return buf.getvalue()

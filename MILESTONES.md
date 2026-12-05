@@ -57,7 +57,9 @@ Status: done, 2026-12-05, code + lint only, live group demo still to run; remove
 Status: done, 2026-12-05, 3 tests pass + build; results are per-question aggregates only; bot calls research.py in-process (no HTTP public/responses endpoints); surveys paused 30 min after a red check; opt-outs in RAM; login = responder id, no forced password change (schema has no flag); hub English-only.
 
 ## Milestone 8 (P1/P2): Policy PDF, Responder Portal, Meta OAuth
-- [ ] `GET /api/v1/policy/brief.pdf` (legal lead verifies the references).
-- [ ] Zero-storage AI helper page.
+- [x] `GET /api/v1/policy/brief.pdf` (legal lead verifies the references).
+- [x] Zero-storage AI helper page.
 - [ ] P2 only if time remains: responder portal, Meta OAuth and test-account publishing, donate page.
 - **Done when:** the synthetic demo runs end to end. Everything else is shown on slides as roadmap.
+
+Status: partly done, 2026-12-05, policy PDF endpoint + /hub helper built (ruff + build pass); PDF returns 503 until reportlab is installed; legal references marked for legal-lead check; helper is rule-based (no external AI); P2 skipped; docs/API.md and docs/DEMO_RUNBOOK.md written; end-to-end demo not yet run.

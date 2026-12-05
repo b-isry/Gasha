@@ -12,7 +12,7 @@ from app import research, vault
 from app.classifier import classify_message, post_risk
 from app.config import settings
 from app.db import session, wipe_user
-from app.pdf_export import evidence_pdf
+from app.pdf_export import evidence_pdf, policy_brief_pdf
 from app.security import (
     RateLimiter,
     make_session_token,
@@ -104,7 +104,10 @@ async def export_proof(request: Request):
     with session() as conn:
         user, mode = _auth(conn, tg_id, request.headers.get("X-Gasha-Pin", ""))
         items = vault.list_proofs(conn, user["id"]) if mode == "real" else []
-    pdf = evidence_pdf(items)
+    try:
+        pdf = evidence_pdf(items)
+    except ImportError:
+        raise HTTPException(status_code=503, detail="PDF engine not installed.") from None
     return Response(
         content=pdf,
         media_type="application/pdf",
@@ -278,3 +281,19 @@ async def survey_responses(survey_id: str, request: Request):
         if survey["researcher_id"] != me["id"]:  # owner-only
             raise HTTPException(status_code=403, detail="forbidden")
         return research.results(conn, survey)
+
+
+# --- Public policy / law brief -----------------------------------------------------------
+
+
+@router.get("/policy/brief.pdf")
+async def policy_brief():
+    try:
+        pdf = policy_brief_pdf()
+    except ImportError:
+        raise HTTPException(status_code=503, detail="PDF engine not installed.") from None
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'inline; filename="gasha-policy-brief.pdf"'},
+    )
