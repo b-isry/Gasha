@@ -2,10 +2,12 @@
 
 import hashlib
 import hmac
+import json
 import logging
 import threading
 import time
 from collections import deque
+from urllib.parse import parse_qsl
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
@@ -14,6 +16,8 @@ from cryptography.fernet import Fernet, InvalidToken
 from app.config import settings
 
 log = logging.getLogger("gasha.security")
+
+INIT_DATA_MAX_AGE = 24 * 3600
 
 # argon2-cffi defaults to Argon2id.
 _hasher = PasswordHasher()
@@ -95,6 +99,26 @@ class RateLimiter:
     def reset(self) -> None:
         with self._lock:
             self._hits.clear()
+
+
+def validate_init_data(init_data: str | None, bot_token: str | None = None) -> str | None:
+    """Validate Telegram Mini App initData; return the Telegram user id or None."""
+    bot_token = settings.bot_token if bot_token is None else bot_token
+    if not init_data or not bot_token:
+        return None
+    params = dict(parse_qsl(init_data, keep_blank_values=True))
+    received = params.pop("hash", "")
+    check = "\n".join(f"{k}={v}" for k, v in sorted(params.items()))
+    secret = hmac.new(b"WebAppData", bot_token.encode(), hashlib.sha256).digest()
+    expected = hmac.new(secret, check.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(received, expected):
+        return None
+    try:
+        if time.time() - int(params.get("auth_date", "0")) > INIT_DATA_MAX_AGE:
+            return None
+        return str(json.loads(params["user"])["id"])
+    except (KeyError, ValueError, TypeError):
+        return None
 
 
 def verify_webhook_secret(received: str | None, expected: str | None = None) -> bool:

@@ -16,6 +16,9 @@ class Settings:
     # Secret used to HMAC rate-limit keys so raw IPs / Telegram IDs are never stored.
     key_salt: str = field(default_factory=lambda: os.getenv("GASHA_KEY_SALT", "dev-salt-change-me"))
     webhook_secret: str = field(default_factory=lambda: os.getenv("TELEGRAM_WEBHOOK_SECRET", ""))
+    bot_token: str = field(default_factory=lambda: os.getenv("TELEGRAM_BOT_TOKEN", ""))
+    # Public HTTPS base URL. Empty -> the bot uses long polling (local demo).
+    webhook_url: str = field(default_factory=lambda: os.getenv("GASHA_WEBHOOK_URL", ""))
     analyze_rate_limit: int = field(
         default_factory=lambda: int(os.getenv("GASHA_ANALYZE_LIMIT", "30"))
     )

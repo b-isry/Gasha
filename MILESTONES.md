@@ -20,9 +20,11 @@ Status: done, 2026-12-05, ruff clean + health/security smoke run; rate limiter i
 Status: done, 2026-12-05, 36 tests pass; `kind: post` returns caption risk; 422 never echoes input; am/om lexicon is a starter set needing native-speaker review.
 
 ## Milestone 3 (P0): Telegram Bot Core, Friends Circle, Proof Box & `/wipe`
-- [ ] Async handlers in three languages, disguise/PIN and decoy PIN, boundary filter, Friends Circle, Proof Box, hashed PDF export, `/wipe`.
-- [ ] User row created only when she opts into Proof Box or Friends Circle (`pin_hash` nullable).
+- [x] Async handlers in three languages, disguise/PIN and decoy PIN, boundary filter, Friends Circle, Proof Box, hashed PDF export, `/wipe`.
+- [x] User row created only when she opts into Proof Box or Friends Circle (`pin_hash` nullable).
 - **Done when:** tests cover proof storage, SHA-256 hashes, `423` lockouts, and `/wipe` cascade with checkpoint and vacuum.
+
+Status: done, 2026-12-05, 6 tests pass; Telegram IDs stored as HMAC hashes; decoy PIN fakes success and changes nothing; wipe needs PIN if set; PDF code untested (reportlab not installed, no network); am/om strings need native review.
 
 ## Milestone 4 (P0): Mini App Photo Guard
 - [ ] `PhotoGuard.jsx` (plain JS): read EXIF/GPS, strip via `<canvas>` re-encode in RAM, caption rules for risky details, green/yellow/red result.
