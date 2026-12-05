@@ -1,0 +1,27 @@
+"""Environment settings. Secrets come from env vars only; never hard-code them."""
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
+
+@dataclass(frozen=True)
+class Settings:
+    db_path: str = field(default_factory=lambda: os.getenv("GASHA_DB_PATH", "gasha.db"))
+    schema_path: str = str(ROOT_DIR / "schema.sql")
+    # Fernet key (urlsafe base64, 32 bytes). Empty -> ephemeral dev key.
+    fernet_key: str = field(default_factory=lambda: os.getenv("GASHA_FERNET_KEY", ""))
+    # Secret used to HMAC rate-limit keys so raw IPs / Telegram IDs are never stored.
+    key_salt: str = field(default_factory=lambda: os.getenv("GASHA_KEY_SALT", "dev-salt-change-me"))
+    webhook_secret: str = field(default_factory=lambda: os.getenv("TELEGRAM_WEBHOOK_SECRET", ""))
+    analyze_rate_limit: int = field(
+        default_factory=lambda: int(os.getenv("GASHA_ANALYZE_LIMIT", "30"))
+    )
+    analyze_rate_window: int = field(
+        default_factory=lambda: int(os.getenv("GASHA_ANALYZE_WINDOW", "60"))
+    )
+
+
+settings = Settings()

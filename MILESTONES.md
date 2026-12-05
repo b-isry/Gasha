@@ -1,0 +1,51 @@
+# Build Milestones — Gasha (ጋሻ)
+
+Hackathon rule: code freeze is **16:15**. Do the milestones in order. Run `pytest -q` and `ruff check .` on the critical tests only (classifier, ownership 403, wipe). Commit after each milestone.
+
+**If time runs short, cut in this order:** Meta OAuth → responder portal → donate page → policy PDF → researcher hub. Never cut the classifier, bot core, Proof Box, Mini App check, or the landing page.
+
+## Milestone 1 (P0): Scaffolding, Schema & Security Primitives
+- [x] Create `app/`, `frontend/`, `tests/`, `schema.sql`.
+- [x] Argon2id hashing, Fernet encryption, sliding-window rate limiter (hashed keys), webhook secret check, SHA-256 helper.
+- [x] `GET /health` returns `200`. Logging config that never records request bodies.
+- **Done when:** `pytest -q` and `ruff check .` pass.
+
+Status: done, 2026-12-05, ruff clean + health/security smoke run; rate limiter is in-memory with HMAC-hashed keys; schema.sql copied from `schema (2).sql`; docs kept at repo root.
+
+## Milestone 2 (P0): Rule-Based Classifier & Pre-Post Risk Engine
+- [ ] 5-level threat classification and `green` / `yellow` / `red` pre-post risk for Amharic (Ge'ez & Latin), Afaan Oromo, English, including blackmail, stalking, scam/phishing, Telebirr extortion.
+- [ ] `POST /api/v1/analyze/message` with validation and rate limiting.
+- **Done when:** tests cover the 5-level mapping, risk badges, and `429`.
+
+## Milestone 3 (P0): Telegram Bot Core, Friends Circle, Proof Box & `/wipe`
+- [ ] Async handlers in three languages, disguise/PIN and decoy PIN, boundary filter, Friends Circle, Proof Box, hashed PDF export, `/wipe`.
+- [ ] User row created only when she opts into Proof Box or Friends Circle (`pin_hash` nullable).
+- **Done when:** tests cover proof storage, SHA-256 hashes, `423` lockouts, and `/wipe` cascade with checkpoint and vacuum.
+
+## Milestone 4 (P0): Mini App Photo Guard
+- [ ] `PhotoGuard.jsx` (plain JS): read EXIF/GPS, strip via `<canvas>` re-encode in RAM, caption rules for risky details, green/yellow/red result.
+- [ ] CSP `connect-src 'self'`, no analytics, no storage of photos.
+- **Done when:** `npm run build` succeeds and the network tab shows no image upload during the demo.
+
+## Milestone 5 (P0): Landing Page & Researcher Application
+- [ ] `Landing.jsx`: promo, privacy promises, helplines, "Open Gasha on Telegram" button, language switch.
+- [ ] `ResearchApply.jsx` + `POST /api/v1/research/apply` (honeypot, rate limit, length limits) saving to `researcher_applications`, with a notification to the admin Telegram chat.
+- [ ] `scripts/review.py` to list and approve applications (creates the researcher account).
+- **Done when:** a fictional application can be submitted from the page and approved from the script.
+
+## Milestone 6 (P1): Channel Posting & Group Comment Shield
+- [ ] Bot posts approved content to a Telegram channel it administers.
+- [ ] Bot removes abusive comments in groups where it is admin and sends a calm summary.
+- **Done when:** a synthetic abusive comment is removed live and the summary is sent.
+
+## Milestone 7 (P1): Researcher Hub & Pull-Only Surveys
+- [ ] `ResearcherHub.jsx` and endpoints: researcher login, create survey (`pending_review`), admin approve/reject via `review.py`.
+- [ ] Bot "Optional surveys" menu with Start / Skip / Don't ask again; anonymous answers with date-only timestamp.
+- [ ] Owner-only results, locked below the response threshold.
+- **Done when:** tests confirm `403` for a non-owner researcher, locked results below 5 responses, and no user ID in `research_responses`.
+
+## Milestone 8 (P1/P2): Policy PDF, Responder Portal, Meta OAuth
+- [ ] `GET /api/v1/policy/brief.pdf` (legal lead verifies the references).
+- [ ] Zero-storage AI helper page.
+- [ ] P2 only if time remains: responder portal, Meta OAuth and test-account publishing, donate page.
+- **Done when:** the synthetic demo runs end to end. Everything else is shown on slides as roadmap.

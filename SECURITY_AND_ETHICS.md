@@ -1,0 +1,40 @@
+# Security, Privacy & Do No Harm Specification — Gasha (ጋሻ)
+
+## 1. Core GBV Tech Guardrails
+- **Zero Server Storage of Private Media:** Intimate or personal photos checked in the Telegram Mini App are processed solely in browser RAM and never sent to backend endpoints. WebView `localStorage` and `IndexedDB` must never hold sensitive user artifacts. The Mini App ships a strict CSP (`connect-src 'self'`) and no analytics, so the network tab shows no image upload.
+- **No Abuser Engagement:** Gasha never generates open-ended AI replies to perpetrators. Optional auto-buffer notices use a single vetted, non-escalating static string.
+- **Coercive Control & Shared-Device Defense:** Bot notifications omit "GBV" terminology, a decoy PIN displays a benign everyday screen, and `/wipe` cascades deletion across `users`, `proof_items`, `friends_circle`, `case_shares`, and `meta_connections`.
+- **Real Erasure:** SQLite runs with `secure_delete = ON`. After `/wipe`, run `PRAGMA wal_checkpoint(TRUNCATE)` and `VACUUM`.
+- **No Content Logging:** Never log request bodies (message text, survey answers, application text, evidence). Logs may hold only status codes and hashed keys. The classifier is rule-based, so message text never leaves the server.
+- **Honest Evidence Claims:** The evidence hash shows a file is unchanged only if she keeps the original. The PDF states this and never says the content is "verified".
+- **Data at Rest:** The SQLite file is not encrypted by default. Sensitive fields (`friend_telegram_id_enc`, `consented_contact_enc`, Meta tokens) are Fernet-encrypted. State this limit in the pitch and use disk-level encryption in any real deployment.
+
+## 2. Authentication, Rate Limiting & Access Control
+- **Password & PIN Hashing:** All user PINs, decoy PINs, and responder/researcher/admin passwords use Argon2id (`argon2-cffi`).
+- **Brute-Force Protection:** 5 consecutive failed PIN or login attempts lock the account/PIN for 15 minutes (`HTTP 423`).
+- **Sliding-Window Rate Limits:** Per-user/IP limits (stored as hashes) on webhook calls, message analysis, proof creation, researcher applications, and survey submissions (`HTTP 429`).
+- **Roles:** `responder`, `researcher`, `admin`. Admin endpoints require `role = 'admin'`.
+- **Strict Ownership Enforcement:**
+  - Responders can view only cases explicitly granted via `case_shares` with a valid access code and unexpired timestamp.
+  - Only accounts with `role = 'researcher'` and `is_verified = 1` can create surveys.
+  - `GET /api/v1/research/surveys/{survey_id}/responses` must verify `survey.researcher_id == authenticated_user.id` (`HTTP 403` otherwise).
+
+## 3. Researcher Applications & Survey Ethics
+- **No self-registration:** Applications come from the landing page and are reviewed by hand. The form has a honeypot field, rate limiting, and length limits, and never echoes input back as HTML.
+- **Verification checklist (admin):** real institution, email domain matches the institution, clear research purpose, ethics approval reference where applicable. Reject if any is missing.
+- **Survey review checklist (admin):**
+  - No names, phone numbers, addresses, exact locations, or Telegram handles requested.
+  - No questions that ask her to describe abuse in detail, and no leading or blaming wording.
+  - Consent text states who is asking, why, how long it takes, and how answers are used.
+  - Every question is skippable. Free-text questions are limited in length and discouraged.
+  - The survey provides helpline numbers (7711, 991, EWLA) on its final screen.
+- **Pull-only offers:** Surveys appear only in the bot's "Optional surveys" menu. Gasha never pushes or sends reminders. Each survey has **Start / Skip / Don't ask again**. No offers during or right after a threat report, and none while disguise mode is active.
+- **Anonymous answers:** `research_responses` stores no user or Telegram ID and only a date (`submitted_day`). The rate-limit key for submissions is a short-lived hash, never a raw ID.
+- **Small-number protection:** Results stay locked until the survey has at least `min_results_threshold` responses (default 5).
+- **No contact sharing:** Researchers never receive user contact details, and the public survey list never exposes researcher email.
+- **Demo rule:** All demo applications, researchers, surveys, and answers are fictional.
+
+## 4. Platform Caveats
+- **Telegram Business mode** requires Telegram Premium on the user's side and her explicit consent. Confirm in the current Telegram docs what a connected bot may do (including deleting messages) before claiming it.
+- **Meta OAuth** works for app-role test accounts until Meta app review. Public Instagram posting supports professional accounts only.
+- **Legal references** (Computer Crime Proclamation No. 958/2016 and any newer data-protection law) must be checked by the legal lead before they appear in the policy PDF.
