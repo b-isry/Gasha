@@ -40,7 +40,12 @@ class Settings:
     # Private Telegram chat that gets "new researcher application" notices.
     admin_chat_id: str = field(default_factory=lambda: os.getenv("GASHA_ADMIN_CHAT_ID", ""))
     # Public HTTPS base URL. Empty -> the bot uses long polling (local demo).
-    webhook_url: str = field(default_factory=lambda: os.getenv("GASHA_WEBHOOK_URL", ""))
+    # On Render, RENDER_EXTERNAL_URL (set by the platform) is used when this is unset.
+    webhook_url: str = field(
+        default_factory=lambda: (
+            os.getenv("GASHA_WEBHOOK_URL") or os.getenv("RENDER_EXTERNAL_URL", "")
+        )
+    )
     # Meta OAuth (P2). Works for app-role test accounts until Meta app review.
     meta_app_id: str = field(default_factory=lambda: os.getenv("META_APP_ID", ""))
     meta_app_secret: str = field(default_factory=lambda: os.getenv("META_APP_SECRET", ""))

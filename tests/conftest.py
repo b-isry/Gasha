@@ -17,6 +17,7 @@ os.environ["GASHA_DB_PATH"] = str(_TMP / "test.db")
 os.environ["TELEGRAM_BOT_TOKEN"] = "123456:TEST-TOKEN"
 os.environ["GASHA_KEY_SALT"] = "test-salt"
 os.environ.pop("GASHA_WEBHOOK_URL", None)
+os.environ.pop("RENDER_EXTERNAL_URL", None)
 os.environ["GASHA_LINK_LOOKUPS"] = "0"  # link checks stay offline unless a test mocks them
 os.environ["GASHA_PHISHING_LIST"] = str(_TMP / "no-feed.txt")
 os.environ["AI_MODE"] = "off"

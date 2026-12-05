@@ -1,0 +1,46 @@
+# Render Blueprint: one Docker web service serving the API, Telegram webhook, landing site
+# and Mini App from the same origin. Render -> New -> Blueprint -> pick this repo.
+# Values marked `sync: false` are asked for in the Render dashboard on first deploy.
+services:
+  - type: web
+    name: gasha
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    # Deploy only after the GitHub Actions CI checks on the commit pass.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Fernet key: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+      # Keep it stable: changing it makes encrypted data unreadable.
+      - key: GASHA_FERNET_KEY
+        sync: false
+      - key: GASHA_KEY_SALT
+        generateValue: true
+      # From @BotFather. Empty = bot off (site and API still run).
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      # Letters, digits, _ and - only (Telegram rule): python -c "import secrets; print(secrets.token_urlsafe(32))"
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      # GASHA_WEBHOOK_URL is optional: Render's RENDER_EXTERNAL_URL is used when unset.
+      - key: GASHA_ADMIN_CHAT_ID
+        sync: false
+      # Build-time (frontend). Changing these needs a redeploy.
+      - key: VITE_BOT_USERNAME
+        sync: false
+      - key: VITE_DONATE_URL
+        sync: false
+      - key: AI_MODE
+        value: "off"
+      - key: AI_API_KEY
+        sync: false
+    # The free plan has no persistent disk: the SQLite file is reset on every deploy/restart.
+    # On a paid plan, uncomment to keep data across deploys (GASHA_DB_PATH already points here):
+    # disk:
+    #   name: gasha-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

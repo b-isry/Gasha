@@ -41,3 +41,4 @@ Gasha (ጋሻ, "shield" in Amharic) is a survivor-centred digital safety system 
 - Security, Do No Harm & GBV ethics checklist: `docs/SECURITY_AND_ETHICS.md`
 - Ordered build milestones: `docs/MILESTONES.md`
 - 4-person build split & live demo script: `docs/DEMO_RUNBOOK.md` (to be written)
+- Render deployment (Docker, Blueprint, CI): `docs/DEPLOY.md`
