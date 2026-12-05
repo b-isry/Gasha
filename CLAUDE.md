@@ -27,7 +27,7 @@ Gasha (ጋሻ, "shield" in Amharic) is a survivor-centred digital safety system 
 4. Hash all user PINs and responder/researcher passwords with Argon2id; enforce failed-attempt lockouts and rate limits.
 5. Detach `research_responses` completely from `users` (zero user/Telegram ID stored) and enforce owner-only access (`researcher_id == current_user.id`) when reading survey answers.
 6. Use synthetic demo data only.
-7. **Never log request bodies** (message text, survey answers, application text). The classifier is **rule-based**; no message text is sent to an external AI service.
+7. **Never log request bodies** (message text, survey answers, application text). Checks are **rule-based by default**. An optional deep check (`AI_MODE=hosted`) sends only a **redacted** copy of one message to a third-party AI service, and only after her consent for that single use; output is enum-only. Off or missing key means rule-based only, never an error.
 8. **Surveys are pull-only.** Gasha never messages a user to push a survey. Surveys appear only inside the bot's "Optional surveys" menu, only after Gasha review, and each has Start / Skip / Don't ask again.
 9. A user row is created only when she opts into the Proof Box or Friends Circle. Basic analysis needs no account.
 10. Researchers cannot self-register. Accounts are created by a Gasha admin after manual verification of a landing-page application.

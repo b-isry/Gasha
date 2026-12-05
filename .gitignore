@@ -8,3 +8,5 @@ __pycache__/
 *.db-shm
 frontend/node_modules/
 frontend/dist/
+data/phishing_domains.txt
+data/*.tmp
