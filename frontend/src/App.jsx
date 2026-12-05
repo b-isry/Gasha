@@ -10,6 +10,10 @@ import { LANGS, pickLang } from './i18n.js';
 export default function App() {
   const [lang, setLang] = useState(pickLang());
   const path = window.location.pathname;
+  const isLanding = !/^\/(miniapp|research|responder|hub)/.test(path);
+
+  // The landing page carries its own language switch in its header.
+  if (isLanding) return <Landing lang={lang} setLang={setLang} />;
 
   return (
     <>
@@ -20,10 +24,8 @@ export default function App() {
         <ResearcherHub />
       ) : path.startsWith('/responder') ? (
         <ResponderPortal />
-      ) : path.startsWith('/hub') ? (
-        <PublicHub lang={lang} />
       ) : (
-        <Landing lang={lang} />
+        <PublicHub lang={lang} />
       )}
     </>
   );

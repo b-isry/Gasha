@@ -52,9 +52,8 @@ export default function ResearchApply({ lang }) {
       </label>
       <label className="field">
         <span>{t(lang, 'f_msg')}</span>
-        <textarea required minLength={20} maxLength={2000} rows={6}
+        <textarea required minLength={20} maxLength={2000} rows={4}
           value={form.message} onChange={set('message')} />
-        <small className="hint">{t(lang, 'f_msg_hint')} ({form.message.length}/2000)</small>
       </label>
 
       {/* Honeypot: hidden from people and screen readers; bots tend to fill it. */}
