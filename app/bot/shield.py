@@ -126,8 +126,9 @@ async def summary_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     lang = context.user_data.get("lang", "en")
     uid = update.effective_user.id
     view = triage.overview(uid)
-    places = {e["title"] for e in context.bot_data.get("shield_owner", {}).values()
-              if e["owner"] == uid}
+    places = {
+        e["title"] for e in context.bot_data.get("shield_owner", {}).values() if e["owner"] == uid
+    }
     places |= set(view["totals"]) | set(view["digests"])
     if not places:
         await update.effective_chat.send_message(t(lang, "shield_none"))
@@ -206,9 +207,7 @@ async def on_post_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -
                     channel["id"], draft["chat_id"], draft["message_id"], caption=sug
                 )
             else:
-                await context.bot.copy_message(
-                    channel["id"], draft["chat_id"], draft["message_id"]
-                )
+                await context.bot.copy_message(channel["id"], draft["chat_id"], draft["message_id"])
             await query.edit_message_text(t(lang, "post_done", title=channel["title"]))
         except Exception:  # noqa: BLE001 - bot lost admin rights
             await query.edit_message_text(t(lang, "post_failed"))

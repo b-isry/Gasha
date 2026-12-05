@@ -28,7 +28,9 @@ def main_menu(lang: str) -> M:
     proof_row = [B(t(lang, "btn_proof"), callback_data="m:proof")]
     url = miniapp_url()
     if url:  # Mini App Proof Box (initData + PIN); the in-chat Proof Box stays too
-        proof_row.append(B(t(lang, "btn_proof_app"), web_app=WebAppInfo(url=url + "?view=proof#proof")))
+        proof_row.append(
+            B(t(lang, "btn_proof_app"), web_app=WebAppInfo(url=url + "?view=proof#proof"))
+        )
     return M(
         [
             proof_row,

@@ -33,9 +33,7 @@ def cat_name(lang: str, cat: str) -> str:
     return t(lang, "lvl_caution")
 
 
-def digest_text(
-    lang: str, place: str, data: dict, waiting: int | None, live: bool = False
-) -> str:
+def digest_text(lang: str, place: str, data: dict, waiting: int | None, live: bool = False) -> str:
     """One calm, counts-only burst summary. Never comment text."""
     key = "digest_live" if live else "digest_head"
     lines = [t(lang, key, title=place, n=data["n"], minutes=data["minutes"])]
