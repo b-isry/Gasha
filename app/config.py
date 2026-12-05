@@ -54,6 +54,20 @@ class Settings:
     analyze_rate_window: int = field(
         default_factory=lambda: int(os.getenv("GASHA_ANALYZE_WINDOW", "60"))
     )
+    # Optional AI deep check. Anything but "hosted" means off (rule-based only).
+    ai_mode: str = field(
+        default_factory=lambda: "hosted" if os.getenv("AI_MODE", "off") == "hosted" else "off"
+    )
+    ai_api_key: str = field(default_factory=lambda: os.getenv("AI_API_KEY", ""))
+    ai_model: str = field(default_factory=lambda: os.getenv("AI_MODEL", "gemini-2.5-flash"))
+    # Link check: follow redirects and look up domain age (RDAP). "0" = offline rules only.
+    link_lookups: bool = field(default_factory=lambda: os.getenv("GASHA_LINK_LOOKUPS", "1") == "1")
+    phishing_list_path: str = field(
+        default_factory=lambda: os.getenv(
+            "GASHA_PHISHING_LIST", str(ROOT_DIR / "data" / "phishing_domains.txt")
+        )
+    )
+    link_rate_limit: int = field(default_factory=lambda: int(os.getenv("GASHA_LINK_LIMIT", "10")))
 
 
 settings = Settings()

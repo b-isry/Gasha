@@ -64,3 +64,30 @@ Status: done, 2026-12-05, 3 tests pass + build; results are per-question aggrega
 
 Status: partly done, 2026-12-05, policy PDF endpoint + /hub helper built (ruff + build pass); PDF returns 503 until reportlab is installed; legal references marked for legal-lead check; helper is rule-based (no external AI); P2 skipped; docs/API.md and docs/DEMO_RUNBOOK.md written; end-to-end demo not yet run.
 Status (P2): done, 2026-12-05, responder portal (anonymous-first, opt-in contact, first opener claims), Meta OAuth for Facebook Pages (text posts + hide comments; IG roadmap; needs an existing account), donate links to VITE_DONATE_URL; untested live; 45 tests pass + build.
+
+## Milestone 9: AI Foundation & Link Check
+- [x] `app/ai/`: `provider.py` (`AI_MODE` off|hosted, default off; hosted = Gemini), `redact.py`, `schema.py` (pydantic, enum-only output), `prompts.py` (static; her text is data, never instructions). Off or missing key means rule-based only, never an error.
+- [x] `app/link_tools.py`: URL extraction, safe redirect follow (private/loopback/link-local blocked, max 3 redirects, 3 s, no cookies, no rendering), lookalike/punycode check vs Telebirr, CBE, Ethio Telecom, RDAP domain age, local phishing list from disk; `scripts/update_feeds.py` downloads the list.
+- [x] `POST /api/v1/analyze/link` (rate-limited, body never logged) → green/yellow/red + reason codes. Bot checks links in any message and numbers in forwarded/scam messages (format and sender type only, "cannot verify who owns it"). en/am/om static advice.
+- [x] CLAUDE.md rule 7, PRD A.1 and SECURITY §1 reworded: rule-based by default; optional deep check with per-use consent and a redacted copy.
+- **Done when:** tests cover the SSRF blocklist, redaction, link verdicts and `429`.
+
+Status: done, 2026-12-05, 80 tests pass + ruff clean; tests run offline (`GASHA_LINK_LOOKUPS=0`, network mocked); official brand domains (`ethiotelecom.et`, `telebirr.et`, `combanketh.et`) must be confirmed before the demo; am/om link strings need native review; deep check is built but not wired to the bot (M11); RDAP often has no data for `.et` (age = unknown, no penalty); opening a tracking link can tell the sender it was opened (server IP, not hers), noted in SECURITY.
+
+## Milestone 10: Mini App Integration & On-Device Photo AI
+- [ ] Bot menu button opens the Mini App; Mini App uses `/analyze/message` and `/analyze/link` for captions and links.
+- [ ] On-device photo model (e.g. NSFWJS) in browser RAM; still no image upload, CSP `connect-src 'self'`.
+- **Done when:** `npm run build` passes and the network tab shows no image upload.
+
+## Milestone 11: Gemini Deep Check (Opt-In)
+- [ ] Bot "Deep check" button after a rule-based result; asks consent for that single use and shows exactly what is sent (redacted preview).
+- [ ] Merge enum-only output with the rule-based result; never show model text; never a reply to the sender.
+- **Done when:** tests cover no call without consent, no call when off, redacted payload, and invalid output ignored.
+
+## Milestone 12: Mini App Proof Box
+- [ ] Proof Box in the Mini App (initData + PIN): list, add from text, export PDF, wipe, decoy PIN behaviour.
+- **Done when:** tests cover 401/423 and the decoy path; build passes.
+
+## Milestone 13: Social Triage
+- [ ] Summaries of abusive comments across shielded groups and Pages, grouped by category and urgency, without making her read them.
+- **Done when:** a synthetic comment raid produces a counts-only triage summary.

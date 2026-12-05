@@ -542,3 +542,91 @@ OM.update(
         "qindaa'ina Facebook keessaas haquu dandeessa.",
     }
 )
+
+# --- M9: link & number check (static advice only) -----------------------------------------
+EN.update(
+    {
+        "link_green": "Link: no warning signs found. This does not prove it is safe.",
+        "link_yellow": "Link: be careful.",
+        "link_red": "Link: this looks like a trap. Don't open it.",
+        "lr_on_phishing_list": "on a list of known scam sites",
+        "lr_brand_lookalike": "pretends to be Telebirr, CBE or Ethio telecom",
+        "lr_private_address": "points to a hidden or internal address",
+        "lr_credentials_in_link": "hides its real address",
+        "lr_punycode": "uses look-alike letters",
+        "lr_ip_address": "uses a number instead of a name",
+        "lr_new_domain": "the site is less than a month old",
+        "lr_redirect_other_domain": "sends you on to a different site",
+        "lr_shortener": "short link that hides where it goes",
+        "lr_official_domain": "official site",
+        "lr_could_not_open": "I could not open it to check further",
+        "link_advice": "Never type a PIN, password or code into a page from a message. Open "
+        "your bank or Telebirr app yourself instead.",
+        "num_et_mobile_ethio_telecom": "Ethiopian mobile number (Ethio telecom format).",
+        "num_et_mobile_safaricom": "Ethiopian mobile number (Safaricom format).",
+        "num_et_landline": "Ethiopian landline number.",
+        "num_short_code": "Short code (usually a service number).",
+        "num_international": "Number from outside Ethiopia.",
+        "num_unknown_format": "Unusual number format.",
+        "num_note": "I can only check the format. I cannot verify who owns a number; numbers "
+        "and sender names can be faked. Real banks and Telebirr never ask for your PIN.",
+    }
+)
+AM.update(
+    {
+        "link_green": "ሊንክ፦ የማስጠንቀቂያ ምልክት አልተገኘም። ይህ ግን ደህና መሆኑን አያረጋግጥም።",
+        "link_yellow": "ሊንክ፦ ተጠንቀቂ።",
+        "link_red": "ሊንክ፦ ይህ ወጥመድ ይመስላል። አትክፈቺው።",
+        "lr_on_phishing_list": "በታወቁ የማጭበርበሪያ ድረ-ገጾች ዝርዝር ውስጥ አለ",
+        "lr_brand_lookalike": "ቴሌብር፣ ንግድ ባንክ (CBE) ወይም ኢትዮ ቴሌኮም መስሎ ይቀርባል",
+        "lr_private_address": "ወደ ተደበቀ ወይም የውስጥ አድራሻ ይወስዳል",
+        "lr_credentials_in_link": "እውነተኛ አድራሻውን ይደብቃል",
+        "lr_punycode": "ተመሳሳይ የሚመስሉ ፊደሎችን ይጠቀማል",
+        "lr_ip_address": "ከስም ይልቅ ቁጥር ይጠቀማል",
+        "lr_new_domain": "ድረ-ገጹ ከአንድ ወር በታች ነው",
+        "lr_redirect_other_domain": "ወደ ሌላ ድረ-ገጽ ያስተላልፍሻል",
+        "lr_shortener": "የት እንደሚወስድ የሚደብቅ አጭር ሊንክ",
+        "lr_official_domain": "ኦፊሴላዊ ድረ-ገጽ",
+        "lr_could_not_open": "ለተጨማሪ ፍተሻ ልከፍተው አልቻልኩም",
+        "link_advice": "ከመልዕክት በመጣ ገጽ ላይ ፒን፣ የይለፍ ቃል ወይም ኮድ በፍጹም አታስገቢ። ይልቁንስ የባንክሽን "
+        "ወይም የቴሌብር መተግበሪያን ራስሽ ክፈቺ።",
+        "num_et_mobile_ethio_telecom": "የኢትዮጵያ ሞባይል ቁጥር (የኢትዮ ቴሌኮም ቅርጸት)።",
+        "num_et_mobile_safaricom": "የኢትዮጵያ ሞባይል ቁጥር (የሳፋሪኮም ቅርጸት)።",
+        "num_et_landline": "የኢትዮጵያ መደበኛ ስልክ ቁጥር።",
+        "num_short_code": "አጭር ቁጥር (ብዙውን ጊዜ የአገልግሎት ቁጥር)።",
+        "num_international": "ከኢትዮጵያ ውጭ ያለ ቁጥር።",
+        "num_unknown_format": "ያልተለመደ የቁጥር ቅርጸት።",
+        "num_note": "መፈተሽ የምችለው ቅርጸቱን ብቻ ነው። ቁጥሩ የማን እንደሆነ ማረጋገጥ አልችልም፤ ቁጥሮች እና የላኪ "
+        "ስሞች ሊጭበረበሩ ይችላሉ። እውነተኛ ባንኮች እና ቴሌብር ፒንሽን በፍጹም አይጠይቁም።",
+    }
+)
+OM.update(
+    {
+        "link_green": "Liinkii: mallattoon akeekkachiisaa hin argamne. Kun nagaa ta'uu isaa "
+        "hin mirkaneessu.",
+        "link_yellow": "Liinkii: of eeggadhu.",
+        "link_red": "Liinkii: kun kiyyoo fakkaata. Hin banin.",
+        "lr_on_phishing_list": "tarree marsariitii gowwoomsaa beekamoo keessa jira",
+        "lr_brand_lookalike": "Telebirr, CBE ykn Ethio telecom fakkeessa",
+        "lr_private_address": "gara teessoo dhokataa ykn keessaatti geessa",
+        "lr_credentials_in_link": "teessoo isaa dhugaa dhoksa",
+        "lr_punycode": "qubee wal fakkaatan fayyadama",
+        "lr_ip_address": "maqaa bakka lakkoofsa fayyadama",
+        "lr_new_domain": "marsariitichi ji'a tokkoo gadi",
+        "lr_redirect_other_domain": "gara marsariitii biraatti si dabarsa",
+        "lr_shortener": "liinkii gabaabaa bakka geessu dhoksu",
+        "lr_official_domain": "marsariitii seeraa",
+        "lr_could_not_open": "caalaatti sakatta'uuf banuu hin dandeenye",
+        "link_advice": "Fuula ergaa irraa dhufe irratti PIN, jecha darbii ykn koodii gonkumaa "
+        "hin galchin. Kanaa mannaa appii baankii kee ykn Telebirr ofuma keetiin bani.",
+        "num_et_mobile_ethio_telecom": "Lakkoofsa moobaayilii Itoophiyaa (bifa Ethio telecom).",
+        "num_et_mobile_safaricom": "Lakkoofsa moobaayilii Itoophiyaa (bifa Safaricom).",
+        "num_et_landline": "Lakkoofsa bilbila dhaabbataa Itoophiyaa.",
+        "num_short_code": "Lakkoofsa gabaabaa (yeroo baay'ee lakkoofsa tajaajilaa).",
+        "num_international": "Lakkoofsa Itoophiyaan alaa.",
+        "num_unknown_format": "Bifa lakkoofsaa hin baratamne.",
+        "num_note": "Bifa isaa qofa sakatta'uu nan danda'a. Lakkoofsi kan eenyuu akka ta'e "
+        "mirkaneessuu hin danda'u; lakkoofsii fi maqaan erguu sobaan hojjetamuu danda'u. "
+        "Baankiin dhugaa fi Telebirr PIN kee gonkumaa hin gaafatan.",
+    }
+)

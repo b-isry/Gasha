@@ -7,6 +7,7 @@ Base: `/api/v1` unless noted. JSON in/out. Request bodies are never logged. Vali
 | `GET /health` | none | ✅ | `200 {"status":"ok"}` |
 | `POST /telegram/webhook` | header `X-Telegram-Bot-Api-Secret-Token` | ✅ | `403` on a bad secret; `503` if the bot is not running |
 | `POST /analyze/message` | none, rate-limited (`429`) | ✅ | `{text ≤4000, kind: incoming\|post}` → level 0–5, label, flags, badge; `post_risk` when `kind=post`. Zero storage |
+| `POST /analyze/link` | none, rate-limited (`429`, 10/min) | ✅ | `{text ≤4000}` (link, SMS or message) → `badge`, `reasons[]`, `links[{badge, reasons}]`, `numbers[{type, note: cannot_verify_owner}]`. Echoes no link, number or text. Zero storage |
 | `POST /proof` | `X-Telegram-Init-Data` + PIN in body | ✅ | Stores SHA-256 + code summary only. `401` wrong PIN, `423` locked (5 tries → 15 min), `429` |
 | `GET /proof/export.pdf` | initData + header `X-Gasha-Pin` | ✅ | Evidence PDF with "not verified" notice; `X-PDF-SHA256` header; `503` if reportlab missing |
 | `POST /user/wipe` | initData + PIN | ✅ | Cascade delete → `wal_checkpoint(TRUNCATE)` → `VACUUM`. Decoy PIN: fake success |

@@ -9,7 +9,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, model_validator
 
-from app import cases, research, vault
+from app import cases, link_tools, research, vault
 from app.classifier import classify_message, post_risk
 from app.config import settings
 from app.db import session, wipe_user
@@ -46,6 +46,27 @@ async def analyze_message(body: AnalyzeRequest, request: Request):
     if body.kind == "post":
         result["post_risk"] = post_risk(body.text)
     return result
+
+
+link_limiter = RateLimiter(settings.link_rate_limit, 60)
+
+
+class LinkRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)  # a link, or an SMS / message with links
+
+
+@router.post("/analyze/link")
+async def analyze_link(body: LinkRequest, request: Request):
+    """Link verdict + number format. Echoes no link, number or text back."""
+    if not link_limiter.allow("link:" + (request.client.host if request.client else "?")):
+        raise HTTPException(status_code=429, detail="Too many requests. Please wait a moment.")
+    result = await link_tools.check_links(body.text)
+    return {
+        "badge": result["badge"],
+        "reasons": result["reasons"],
+        "links": [{"badge": x["badge"], "reasons": x["reasons"]} for x in result["links"]],
+        "numbers": link_tools.check_numbers(body.text),
+    }
 
 
 # --- Proof Box & wipe (Mini App / web: Telegram initData + PIN) -------------------

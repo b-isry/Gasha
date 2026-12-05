@@ -9,7 +9,7 @@ import io
 import logging
 import time
 
-from telegram import InputFile, Update
+from telegram import InputFile, LinkPreviewOptions, Update
 from telegram.ext import (
     Application,
     ApplicationHandlerStop,
@@ -22,9 +22,9 @@ from telegram.ext import (
     filters,
 )
 
-from app import cases, vault
+from app import cases, link_tools, vault
 from app.bot import keyboards as kb
-from app.bot import meta, shield, surveys
+from app.bot import links, meta, shield, surveys
 from app.bot.i18n import BADGE_EMOJI, LANGS, t
 from app.classifier import classify_message
 from app.db import session, wipe_user
@@ -36,6 +36,7 @@ log = logging.getLogger("gasha.bot")
 UNLOCK_SECONDS = 300  # Proof Box auto-lock
 bot_limiter = RateLimiter(30, 60)
 PRIVATE = filters.ChatType.PRIVATE
+NO_PREVIEW = LinkPreviewOptions(is_disabled=True)
 
 
 # --- helpers -------------------------------------------------------------------
@@ -206,12 +207,19 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if state:
         await _on_state(state, update, context, text)
         return
+    if link_tools.is_bare_number(text):  # "who is this number?": format check only
+        await update.message.reply_text(await links.link_section(lang, text))
+        return
     result = classify_message(text)
     if result["badge"] == "red":
         ud["last_threat_at"] = time.time()  # pauses the optional-surveys menu
     ud["pending"] = vault.evidence_from_text(text)  # hash + codes only, no text
+    reply = format_result(lang, result, ud.get("boundary", False))
+    if links.wants_check(update, text, result["flags"]):
+        await update.effective_chat.send_action("typing")
+        reply += "\n\n" + await links.link_section(lang, text)
     await update.message.reply_text(
-        format_result(lang, result, ud.get("boundary", False)), reply_markup=kb.result_kb(lang)
+        reply, reply_markup=kb.result_kb(lang), link_preview_options=NO_PREVIEW
     )
 
 
