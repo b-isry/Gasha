@@ -64,3 +64,19 @@ a { color: var(--brand); }
 .alert { padding: 0.6rem 0.8rem; border-radius: 8px; }
 .alert.red { background: #fbe7e5; color: var(--red); }
 .alert.green { background: #e6f4ec; color: var(--green); }
+
+/* Landing */
+.hero { background: var(--brand); color: var(--brand-ink); padding: 1.5rem 0 2.5rem; }
+.hero h1 { font-size: 2.2rem; margin: 0.2rem 0; }
+.hero .tag { font-size: 1.2rem; color: #f3d48a; margin: 0 0 0.8rem; }
+.hero .logo { font-size: 2.5rem; margin: 0; }
+.btn.gold { background: var(--gold); border-color: var(--gold); color: #1d1b2f; margin-top: 0.6rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.8rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem 1rem; }
+.card h3 { font-size: 1rem; margin: 0 0 0.3rem; }
+.card p { margin: 0; color: var(--muted); }
+.promises li { margin: 0.3rem 0; }
+.help ul { padding-left: 1.2rem; }
+.apply { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; margin-top: 1rem; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.landing .page { max-width: 880px; }

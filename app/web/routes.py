@@ -1,8 +1,11 @@
 """REST routes. Request bodies are never logged."""
 
+import logging
+import uuid
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Request, Response
+import httpx
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from app import vault
@@ -12,6 +15,7 @@ from app.db import session, wipe_user
 from app.pdf_export import evidence_pdf
 from app.security import RateLimiter, sha256_hex, validate_init_data
 
+log = logging.getLogger("gasha.web")
 router = APIRouter(prefix="/api/v1")
 
 analyze_limiter = RateLimiter(settings.analyze_rate_limit, settings.analyze_rate_window)
@@ -114,3 +118,57 @@ async def wipe(body: PinBody, request: Request):
         if mode == "real":  # decoy PIN: report success, change nothing
             wipe_user(conn, user["id"])
     return {"wiped": True}
+
+
+# --- Researcher application (public landing-page form) ---------------------------
+
+apply_limiter = RateLimiter(5, 3600)
+EMAIL_PATTERN = r"^[^@\s<>]+@[^@\s<>]+\.[A-Za-z]{2,}$"
+
+
+class ApplyBody(BaseModel):
+    full_name: str = Field(min_length=2, max_length=100)
+    institution: str = Field(min_length=2, max_length=150)
+    email: str = Field(min_length=5, max_length=254, pattern=EMAIL_PATTERN)
+    message: str = Field(min_length=20, max_length=2000)
+    website: str = Field(default="", max_length=200)  # honeypot: humans leave it empty
+
+
+async def notify_admin_new_application(app_id: str) -> None:
+    """Tell the private admin chat an application arrived. No application text is sent."""
+    if not (settings.bot_token and settings.admin_chat_id):
+        return
+    text = f"New researcher application {app_id[:8]}. Review: python scripts/review.py list"
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            await client.post(
+                f"https://api.telegram.org/bot{settings.bot_token}/sendMessage",
+                json={"chat_id": settings.admin_chat_id, "text": text},
+            )
+    except httpx.HTTPError:
+        log.warning("admin notification failed")
+
+
+@router.post("/research/apply", status_code=201)
+async def research_apply(body: ApplyBody, request: Request, background: BackgroundTasks):
+    if not apply_limiter.allow("apply:" + (request.client.host if request.client else "?")):
+        raise HTTPException(status_code=429, detail="Too many requests. Please try later.")
+    if body.website.strip():
+        return {"ok": True}  # bot filled the honeypot: look normal, store nothing
+    app_id = uuid.uuid4().hex
+    with session() as conn:
+        conn.execute(
+            "INSERT INTO researcher_applications (id, full_name, institution, email, message, "
+            "created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                app_id,
+                body.full_name.strip(),
+                body.institution.strip(),
+                body.email.strip().lower(),
+                body.message.strip(),
+                vault.now_iso(),
+            ),
+        )
+        conn.commit()
+    background.add_task(notify_admin_new_application, app_id)
+    return {"ok": True}  # never echo the submitted text

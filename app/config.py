@@ -17,6 +17,8 @@ class Settings:
     key_salt: str = field(default_factory=lambda: os.getenv("GASHA_KEY_SALT", "dev-salt-change-me"))
     webhook_secret: str = field(default_factory=lambda: os.getenv("TELEGRAM_WEBHOOK_SECRET", ""))
     bot_token: str = field(default_factory=lambda: os.getenv("TELEGRAM_BOT_TOKEN", ""))
+    # Private Telegram chat that gets "new researcher application" notices.
+    admin_chat_id: str = field(default_factory=lambda: os.getenv("GASHA_ADMIN_CHAT_ID", ""))
     # Public HTTPS base URL. Empty -> the bot uses long polling (local demo).
     webhook_url: str = field(default_factory=lambda: os.getenv("GASHA_WEBHOOK_URL", ""))
     analyze_rate_limit: int = field(

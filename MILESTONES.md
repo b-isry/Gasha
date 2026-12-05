@@ -34,10 +34,12 @@ Status: done, 2026-12-05, 6 tests pass; Telegram IDs stored as HMAC hashes; deco
 Status: done, 2026-12-05, build passes; own JPEG EXIF reader (no deps), caption rules run on-device (no fetch at all); CSP sent by FastAPI at `/miniapp`; network-tab check still to do live; bot menu has no Mini App button yet.
 
 ## Milestone 5 (P0): Landing Page & Researcher Application
-- [ ] `Landing.jsx`: promo, privacy promises, helplines, "Open Gasha on Telegram" button, language switch.
-- [ ] `ResearchApply.jsx` + `POST /api/v1/research/apply` (honeypot, rate limit, length limits) saving to `researcher_applications`, with a notification to the admin Telegram chat.
-- [ ] `scripts/review.py` to list and approve applications (creates the researcher account).
+- [x] `Landing.jsx`: promo, privacy promises, helplines, "Open Gasha on Telegram" button, language switch.
+- [x] `ResearchApply.jsx` + `POST /api/v1/research/apply` (honeypot, rate limit, length limits) saving to `researcher_applications`, with a notification to the admin Telegram chat.
+- [x] `scripts/review.py` to list and approve applications (creates the researcher account).
 - **Done when:** a fictional application can be submitted from the page and approved from the script.
+
+Status: done, 2026-12-05, build passes; end-to-end submit+approve not yet run (build-only check requested); honeypot fakes success; admin notice has no application text; researcher login ID is the responder id (schema has no username column); set VITE_BOT_USERNAME at build.
 
 ## Milestone 6 (P1): Channel Posting & Group Comment Shield
 - [ ] Bot posts approved content to a Telegram channel it administers.
