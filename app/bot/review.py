@@ -2,7 +2,10 @@
 
 Each queued comment is shown once, hidden behind a Telegram spoiler, with one-tap Hide or
 Keep. After a tap the message is edited so the comment text leaves the chat, and the
-item (with its text) is dropped from RAM. Gasha never drafts a reply to the commenter.
+item (with its text) is dropped from RAM.
+
+No reply path exists here by design: there is no button, template or AI call that drafts,
+suggests or sends a reply to a commenter. Only Hide and Keep.
 """
 
 import html
