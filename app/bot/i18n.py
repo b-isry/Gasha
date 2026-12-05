@@ -844,3 +844,42 @@ OM.update(
         "caption_clean": "Wanti dhokfamu hin argamne. Homtuu hin maxxanfamne, hin kuufamne.",
     }
 )
+
+# --- M13: raid digest -----------------------------------------------------------------------
+EN.update(
+    {
+        "digest_head": "🛡 Calm summary for “{title}”: {n} flagged comment(s) in about "
+        "{minutes} min.",
+        "digest_live": "🛡 Happening now on “{title}”: {n} flagged comment(s) in about "
+        "{minutes} min.",
+        "digest_actions": "Removed: {removed} · Waiting for you: {queued}",
+        "digest_raid": "This looks like a coordinated wave ({peak} in 10 minutes). It is "
+        "about them, not you. You don't need to answer anyone.",
+        "digest_calm": "You don't need to read the comments. Take a break if you need one.",
+        "summary_place": "🛡 “{title}”: removed {removed}, waiting {queued}, kept {kept}.",
+    }
+)
+AM.update(
+    {
+        "digest_head": "🛡 የ“{title}” የተረጋጋ ማጠቃለያ፦ በ{minutes} ደቂቃ ገደማ {n} የተጠቆሙ አስተያየቶች።",
+        "digest_live": "🛡 አሁን በ“{title}” ላይ፦ በ{minutes} ደቂቃ ገደማ {n} የተጠቆሙ አስተያየቶች።",
+        "digest_actions": "ተወግደዋል፦ {removed} · ውሳኔሽን የሚጠብቁ፦ {queued}",
+        "digest_raid": "ይህ የተቀናጀ ዘመቻ ይመስላል (በ10 ደቂቃ {peak})። ስለ እነሱ ነው እንጂ ስለ አንቺ አይደለም። "
+        "ለማንም መመለስ አያስፈልግሽም።",
+        "digest_calm": "አስተያየቶቹን ማንበብ አያስፈልግሽም። ካስፈለገሽ እረፍት ውሰጂ።",
+        "summary_place": "🛡 “{title}”፦ ተወግደዋል {removed}፣ የሚጠብቁ {queued}፣ የተተዉ {kept}።",
+    }
+)
+OM.update(
+    {
+        "digest_head": "🛡 Cuunfaa tasgabbaa'aa “{title}”: daqiiqaa {minutes} keessatti yaada "
+        "mallattaa'e {n}.",
+        "digest_live": "🛡 Amma “{title}” irratti: daqiiqaa {minutes} keessatti yaada "
+        "mallattaa'e {n}.",
+        "digest_actions": "Haqame: {removed} · Si eeggata: {queued}",
+        "digest_raid": "Kun duula qindaa'aa fakkaata (daqiiqaa 10 keessatti {peak}). Waa'ee "
+        "isaanii ti malee kan kee miti. Eenyuufuu deebisuun si hin barbaachisu.",
+        "digest_calm": "Yaadota dubbisuun si hin barbaachisu. Yoo si barbaachise boqodhu.",
+        "summary_place": "🛡 “{title}”: haqame {removed}, eeggata {queued}, hafe {kept}.",
+    }
+)

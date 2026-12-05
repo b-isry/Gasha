@@ -4,11 +4,13 @@
   draft only after she taps "Post now". Drafts get the caption risk check first.
 - Groups (M13 triage): level >= 3 or a red flag is deleted; level 2 or yellow goes to her
   review queue (/review, RAM only, 24 h). The group sees one calm, static notice at most
-  every 10 minutes; the person who added the bot gets a private summary (categories and
-  counts only, never the text). The bot never replies to the sender.
+  every 10 minutes; the person who added the bot gets one calm digest per burst (counts,
+  categories and timing only, never the text), also in /summary. The bot never replies to
+  the sender.
 Nothing here logs message text. Links and counters live in memory only.
 """
 
+import asyncio
 import logging
 import time
 
@@ -16,15 +18,13 @@ from telegram import ChatMember, Update
 from telegram.ext import ContextTypes
 
 from app import triage
-from app.bot import captions
+from app.bot import captions, review
 from app.bot import keyboards as kb
 from app.bot.i18n import t
 
 log = logging.getLogger("gasha.shield")
 
 GROUP_NOTICE_EVERY = 600  # seconds
-OWNER_DM_EVERY = 300
-_LEVEL_CATS = {"rude", "sexual_harassment", "blackmail", "stalking", "physical_danger"}
 
 
 def _user_lang(context, user_id: int) -> str:
@@ -86,9 +86,7 @@ async def on_group_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         action = "remove"  # nobody to review it (owner unknown after a restart)
     lang = _user_lang(context, owner) if owner else "en"
     title, cat = chat.title or "", category_of(result)
-    stats = context.chat_data.setdefault(
-        "shield", {"total": 0, "pending": {}, "last_notice": 0.0, "last_dm": 0.0}
-    )
+    stats = context.chat_data.setdefault("shield", {"total": 0, "last_notice": 0.0})
 
     if action == "queue":
         ref = {"chat_id": chat.id, "message_id": msg.message_id}
@@ -102,7 +100,6 @@ async def on_group_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -
                 await _dm(context, owner, t(lang, "shield_need_admin", title=title))
             return
         stats["total"] += 1
-        stats["pending"][cat] = stats["pending"].get(cat, 0) + 1
         if owner:
             triage.count(owner, "telegram_group", title, cat, "removed")
         now = time.time()
@@ -110,41 +107,53 @@ async def on_group_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -
             stats["last_notice"] = now
             await chat.send_message(t(lang, "shield_group_notice"))
 
-    now = time.time()
-    if owner and now - stats["last_dm"] > OWNER_DM_EVERY:
-        stats["last_dm"] = now
-        lines = [summary_text(lang, title, stats["pending"])] if stats["pending"] else []
-        waiting = len(triage.pending(owner))
-        if waiting:
-            lines.append(t(lang, "review_waiting", n=waiting))
-        if lines:
-            await _dm(context, owner, "\n\n".join(lines))
-        stats["pending"] = {}
+    if owner and triage.note(owner, title, cat, "removed" if action == "remove" else "queued"):
+        # First flagged comment of a new burst: one calm digest once it goes quiet.
+        context.application.create_task(_digest_when_quiet(context, owner, title))
 
 
-def summary_text(lang: str, title: str, counts: dict) -> str:
-    n = sum(counts.values())
-    parts = [
-        f"{t(lang, 'lvl_' + c) if c in _LEVEL_CATS else t(lang, 'flag_' + c)}: {k}"
-        for c, k in counts.items()
-    ]
-    return t(lang, "shield_summary", title=title, n=n) + "\n" + "\n".join(f"• {p}" for p in parts)
-
-
-_LEVEL_CATS = {"rude", "sexual_harassment", "blackmail", "stalking", "physical_danger"}
+async def _digest_when_quiet(context, owner: int, place: str) -> None:
+    while (wait := triage.burst_wait(owner, place)) is not None and wait > 0:
+        await asyncio.sleep(wait + 1)
+    data = triage.close_burst(owner, place)
+    if data:
+        lang = _user_lang(context, owner)
+        await _dm(context, owner, review.digest_text(lang, place, data, len(triage.pending(owner))))
 
 
 async def summary_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Private /summary: totals for groups this user added the bot to."""
+    """Private /summary: counts only, for her groups and Pages (never comment text)."""
     lang = context.user_data.get("lang", "en")
     uid = update.effective_user.id
-    lines = []
-    for chat_id, entry in context.bot_data.get("shield_owner", {}).items():
-        if entry["owner"] != uid:
-            continue
-        stats = context.application.chat_data.get(chat_id, {}).get("shield", {})
-        lines.append(t(lang, "shield_total", title=entry["title"], n=stats.get("total", 0)))
-    await update.effective_chat.send_message("\n".join(lines) or t(lang, "shield_none"))
+    view = triage.overview(uid)
+    places = {e["title"] for e in context.bot_data.get("shield_owner", {}).values()
+              if e["owner"] == uid}
+    places |= set(view["totals"]) | set(view["digests"])
+    if not places:
+        await update.effective_chat.send_message(t(lang, "shield_none"))
+        return
+    waiting = len(triage.pending(uid))
+    blocks = []
+    for place in sorted(places):
+        tot = view["totals"].get(place, {})
+        lines = [
+            t(
+                lang,
+                "summary_place",
+                title=place,
+                removed=tot.get("removed", 0) + tot.get("hidden", 0),
+                queued=tot.get("queued", 0),
+                kept=tot.get("kept", 0),
+            )
+        ]
+        if place in view["open"]:
+            lines.append(review.digest_text(lang, place, view["open"][place], None, live=True))
+        elif place in view["digests"]:
+            lines.append(review.digest_text(lang, place, view["digests"][place], None))
+        blocks.append("\n".join(lines))
+    if waiting:
+        blocks.append(t(lang, "review_waiting", n=waiting))
+    await update.effective_chat.send_message("\n\n".join(blocks))
 
 
 # --- channel posting -------------------------------------------------------------------

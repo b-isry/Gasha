@@ -9,8 +9,8 @@ from telegram import InlineKeyboardMarkup as M
 from telegram import Update
 from telegram.ext import ContextTypes
 
-from app import vault
-from app.bot import captions
+from app import triage, vault
+from app.bot import captions, review
 from app.bot.i18n import t
 from app.db import session
 from app.integrations import meta_oauth
@@ -97,13 +97,16 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         await query.edit_message_text(t(lang, "post_cancelled"))
     elif action == "hide" and int(parts[2]) < len(pages):
         page = pages[int(parts[2])]
-        res = await meta_oauth.triage_comments(page, update.effective_user.id)
+        owner = update.effective_user.id
+        res = await meta_oauth.triage_comments(page, owner)
         if not res["ok"]:
             await query.message.reply_text(t(lang, "meta_hide_failed", name=page["name"]))
             return
         text = t(lang, "meta_triaged", name=page["name"], **res)
-        if res["queued"]:
-            text += "\n" + t(lang, "review_waiting", n=res["queued"])
+        data = triage.digest_from_scan(owner, page["name"], res)
+        if data:  # one calm summary per scan, timed by the comments' own timestamps
+            waiting = len(triage.pending(owner))
+            text += "\n\n" + review.digest_text(lang, page["name"], data, waiting)
         await query.message.reply_text(text)
     elif action == "off":
         with session() as conn:

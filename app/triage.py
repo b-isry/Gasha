@@ -7,6 +7,9 @@
 - The review queue keeps comment text in RAM only, for 24 hours at most. It is never
   written to disk, SQLite or logs. Only daily counts (category + action) are persisted,
   with no user, chat, page or comment ID.
+- Raid digest: flagged comments on one group/Page are grouped into bursts (a burst ends
+  after 10 quiet minutes). One calm, counts-only summary per burst; a burst counts as a
+  raid when 5+ flagged comments land within 10 minutes.
 - Gasha never drafts or sends replies to commenters.
 """
 
@@ -27,6 +30,9 @@ log = logging.getLogger("gasha.triage")
 QUEUE_TTL = 24 * 3600
 MAX_QUEUE = 100  # per owner; oldest dropped first
 MAX_TEXT = 1000
+BURST_QUIET = 600  # seconds without a flagged comment that end a burst
+RAID_WINDOW = 600
+RAID_MIN = 5
 SOURCES = ("telegram_group", "facebook_page")
 _LEVEL_CATS = {"rude", "sexual_harassment", "blackmail", "stalking", "physical_danger"}
 _deep_limiter = RateLimiter(20, 60)
@@ -46,11 +52,21 @@ class Item:
 
 
 @dataclass
+class Burst:
+    times: list[float] = field(default_factory=list)
+    cats: dict[str, int] = field(default_factory=dict)
+    removed: int = 0
+    queued: int = 0
+
+
+@dataclass
 class _OwnerState:
     queue: dict[str, Item] = field(default_factory=dict)
     deep: bool = False
     seen: dict[str, float] = field(default_factory=dict)  # Facebook comment IDs -> expiry
     totals: dict[str, dict[str, int]] = field(default_factory=dict)  # place -> action -> n
+    bursts: dict[str, Burst] = field(default_factory=dict)  # place -> open burst
+    digests: dict[str, dict] = field(default_factory=dict)  # place -> last digest
 
 
 _owners: dict[int, _OwnerState] = {}
@@ -179,3 +195,88 @@ def record(source: str, category: str, action: str) -> None:
             conn.commit()
     except Exception as exc:  # noqa: BLE001 - counts must never break the shield
         log.warning("triage count not saved: %s", type(exc).__name__)
+
+
+# --- raid digest (heuristics, counts only) -------------------------------------------
+
+
+def burst_stats(times: list[float]) -> dict:
+    """n, duration in minutes, busiest 10-minute window, raid yes/no."""
+    times = sorted(times)
+    peak, lo = 0, 0
+    for hi, ts in enumerate(times):
+        while ts - times[lo] > RAID_WINDOW:
+            lo += 1
+        peak = max(peak, hi - lo + 1)
+    minutes = round((times[-1] - times[0]) / 60) if times else 0
+    return {"n": len(times), "minutes": max(minutes, 1), "peak": peak, "raid": peak >= RAID_MIN}
+
+
+def note(owner: int, place: str, category: str, action: str, ts: float | None = None) -> bool:
+    """Add one flagged comment to the open burst. True if this started a new burst."""
+    st = _state(owner)
+    burst = st.bursts.get(place)
+    new = burst is None
+    if new:
+        burst = st.bursts[place] = Burst()
+    burst.times.append(ts or time.time())
+    burst.cats[category] = burst.cats.get(category, 0) + 1
+    if action == "removed":
+        burst.removed += 1
+    else:
+        burst.queued += 1
+    return new
+
+
+def burst_wait(owner: int, place: str) -> float | None:
+    """Seconds until the open burst counts as over; None if there is none."""
+    burst = _state(owner).bursts.get(place)
+    if burst is None:
+        return None
+    return max(burst.times) + BURST_QUIET - time.time()
+
+
+def _digest(burst: Burst) -> dict:
+    return {
+        **burst_stats(burst.times),
+        "cats": dict(burst.cats),
+        "removed": burst.removed,
+        "queued": burst.queued,
+        "ended": time.time(),
+    }
+
+
+def close_burst(owner: int, place: str) -> dict | None:
+    st = _state(owner)
+    burst = st.bursts.get(place)
+    if burst is None or max(burst.times) + BURST_QUIET > time.time():
+        return None
+    del st.bursts[place]
+    st.digests[place] = _digest(burst)
+    return st.digests[place]
+
+
+def digest_from_scan(owner: int, place: str, scan: dict) -> dict | None:
+    """Facebook scans: one digest per scan, timed by the comments' created_time."""
+    times = []
+    for raw in scan.get("times", []):
+        try:
+            times.append(datetime.fromisoformat(raw.replace("+0000", "+00:00")).timestamp())
+        except ValueError:
+            continue
+    if not scan.get("cats"):
+        return None
+    burst = Burst(times=times or [time.time()], cats=dict(scan["cats"]))
+    burst.removed, burst.queued = scan.get("hidden", 0), scan.get("queued", 0)
+    _state(owner).digests[place] = _digest(burst)
+    return _state(owner).digests[place]
+
+
+def overview(owner: int) -> dict:
+    """For /summary: totals per place, open bursts and the last digest per place."""
+    st = _state(owner)
+    return {
+        "totals": st.totals,
+        "open": {p: _digest(b) for p, b in st.bursts.items()},
+        "digests": st.digests,
+    }
